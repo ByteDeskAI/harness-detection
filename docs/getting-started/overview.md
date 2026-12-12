@@ -6,8 +6,8 @@ status: stable
 tags: [overview, architecture, registry, watchers, harnesses]
 generated:
   by: harness-detection/0.2.0
-  at: "2026-12-12T20:25:00Z"
-stale_after: "2027-06-12T20:25:00Z"
+  at: "2026-12-12T21:02:24Z"
+stale_after: "2027-06-12T21:02:24Z"
 ---
 
 # Harness Detection Overview
@@ -49,6 +49,8 @@ npm --prefix site run sync:deps -- --dry-run
 ```
 
 In `site/deploy.config.json`, `orgDeps.dirs` limits the preview to `site/package.json`. The dry run leaves the manifest and lockfile unchanged. When applying updates, the synchronizer resolves every eligible package before writing the manifest. If a lookup fails or returns an invalid version, check GitHub Packages read access and retry.
+
+Helms AI Site Sync uses the `HELMS_SITE_APP_PRIVATE_KEY` Actions secret to request a token for this repository only. When adding a site, grant the repository access to both the app installation and the organization secret.
 
 The `sync-ryanhelms-deps` workflow checks `site/` on package notifications, daily at 07:00 UTC and on manual runs. Regenerating the workflow preserves `orgDeps.dirs` and `orgDeps.commitMode` from `site/deploy.config.json`.
 

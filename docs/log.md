@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Updated [site dependency sync](getting-started/overview.md) and its workflow generator to request a repository-scoped token from Helms AI Site Sync.
 - Updated [package setup](getting-started/overview.md) to use the `@helms-ai` scope on GitHub Packages. Other dependencies continue to install from npm. Website provisioning now uses `Helms-AI/plugin-deploy-vault`.
 - [Version 0.3.2](getting-started/overview.md) — Updated the plugin and website repository links to Helms-AI/harness-detection after the transfer.
 - Updated the [website configuration](getting-started/overview.md) to point to `Helms-AI/harness-detection` after the GitHub transfer.
