@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
+import type { GuideExtension } from './templates/GuideSite';
 import { resolveVersionMeta } from '../scripts/resolve-version.mjs';
 
 const TEST_META = {
@@ -32,6 +33,39 @@ describe('Plugin site template', () => {
     fireEvent.click(docsLinks[0]!);
     expect(window.location.pathname).toBe('/docs');
     expect(screen.getByRole('heading', { level: 1, name: /documentation/i })).toBeInTheDocument();
+  });
+
+  it('opens a local guide page from documentation search', ({ onTestFinished }) => {
+    // jsdom lacks the native dialog method used by the shared search UI.
+    if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
+      Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+        configurable: true,
+        value(this: HTMLDialogElement): void {
+          this.open = true;
+        },
+      });
+      onTestFinished(() => {
+        Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+      });
+    }
+
+    const extension: GuideExtension = {
+      navigation: [{ label: 'Registry guide', href: '/registry' }],
+      entries: [{ title: 'Scan walkthrough', detail: 'Inspect the registry', href: '/registry/scan' }],
+      renderPage: (path) => <h1>{path}</h1>,
+    };
+    window.history.replaceState(null, '', '/docs');
+    render(<App extension={extension} />);
+    expect(screen.getByRole('heading', { level: 1, name: /documentation/i })).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const search = screen.getByRole('textbox', { name: 'Search documentation' });
+    fireEvent.change(search, { target: { value: 'Scan walkthrough' } });
+    fireEvent.keyDown(search, { key: 'Enter' });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '/registry/scan' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Registry guide' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('switches harness install commands when selecting another tab', () => {
