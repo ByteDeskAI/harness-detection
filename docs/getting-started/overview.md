@@ -6,8 +6,8 @@ status: stable
 tags: [overview, architecture, registry, watchers, harnesses]
 generated:
   by: harness-detection/0.2.0
-  at: "2026-12-11T10:45:00Z"
-stale_after: "2027-06-11T00:00:00Z"
+  at: "2026-12-12T16:21:45Z"
+stale_after: "2027-06-12T16:21:45Z"
 ---
 
 # Harness Detection Overview
@@ -35,6 +35,22 @@ Harness Detection is the inaugural reference provider for the open **[Harness SP
 - **Provides `harness-discovery@1` (`hybrid`: `state` + `exec`):** Registers an atomic `0600` provider descriptor in `~/.config/harness-spi/contracts/harness-discovery@1/providers/harness-detection.json` with sub-millisecond `state` reads and `scripts/spi-provider.mjs` `exec` fallback.
 - **Consumes `harness-catalog@1` (`collection`):** Automatically merges external harness definitions dropped into `~/.config/harness-spi/contracts/harness-catalog@1/providers/*.json` alongside its 3-layer catalog.
 - **Contract-Scoped CloudEvents:** Dispatches typed `instruction.changed`, `policy.changed`, `harness.installed`, and `harness.removed` events to `~/.config/harness-spi/contracts/harness-discovery@1/subscriptions/` while honoring contract-scoped `suppressions/`.
+
+## Website and dependency updates
+
+The [documentation site](https://harness-detection.helms.ai/docs) uses `@ryanhelms/tokens` and `@ryanhelms/ui` for the shared Helms design and `@ryanhelms/docs` for the OKF browser. The site serves Space Grotesk, Geist and Geist Mono locally with their open font licenses. Keyboard focus appears immediately, and the scroll indicator respects reduced motion. The default homepage and `/docs` work without a guide extension.
+
+With `NODE_AUTH_TOKEN` set to a credential that can read GitHub Packages, run this command from the repository root to preview shared package updates.
+
+```sh
+npm --prefix site run sync:deps -- --dry-run
+```
+
+In `site/deploy.config.json`, `orgDeps.dirs` limits the preview to `site/package.json`. The dry run leaves the manifest and lockfile unchanged. When applying updates, the synchronizer resolves every eligible package before writing the manifest. If a lookup fails or returns an invalid version, check GitHub Packages read access and retry.
+
+The `sync-ryanhelms-deps` workflow checks `site/` on package notifications, daily at 07:00 UTC and on manual runs. Regenerating the workflow preserves `orgDeps.dirs` and `orgDeps.commitMode` from `site/deploy.config.json`.
+
+With `orgDeps.commitMode` set to `direct`, the workflow pushes updates to `main` only if installation, type checking, tests and the build all pass and GitHub issues an App token. If verification fails or the token is unavailable, the workflow opens or updates a pull request for review.
 
 ## Related Documentation
 

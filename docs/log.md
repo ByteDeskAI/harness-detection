@@ -1,5 +1,11 @@
 # Documentation Log
 
+## 2026-12-12
+
+- Updated the [site overview](getting-started/overview.md) to cover the shared Helms design, locally served fonts and licenses, and the optional guide extension.
+- Documented `npm --prefix site run sync:deps -- --dry-run`, how failed package lookups prevent partial updates, and when the workflow opens a pull request instead of pushing directly.
+- Aligned the local dependency preview with the workflow. Both check only `site/`. Regenerating the workflow preserves that scope and `direct` mode.
+
 ## 2026-12-11
 
 - Released `0.3.1`: guarded `registerHarnessDiscoveryProvider()` in `lib/spi.mjs` against clobbering `~/.config/harness-spi/contracts/harness-discovery@1/providers/harness-detection.json` when `HARNESS_DETECTION_HOME` is explicitly set without `HARNESS_SPI_HOME` (unless `HARNESS_DETECTION_FORCE_SPI_REGISTER=1`); aligned `scripts/spi-provider.mjs` wire envelope (`spi: "0.2"`, `contractVersion: "1.0.0"`) and `get-harness` output fields; and added `harness-discovery@1` schema and isolation regression tests in `test/spi-conformance.test.mjs`.

@@ -34,10 +34,9 @@
     "scope": "@ryanhelms",
     "registry": "https://npm.pkg.github.com",
     "dirs": [
-      ".",
       "site"
     ],
-    "commitMode": "pr"
+    "commitMode": "direct"
   },
   "vault": {
     "repository": "ryanhelms/plugin-deploy-vault",
