@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- [Version 0.3.2](getting-started/overview.md) — Updated the plugin and website repository links to Helms-AI/harness-detection after the transfer.
 - Updated the [website configuration](getting-started/overview.md) to point to `Helms-AI/harness-detection` after the GitHub transfer.
 - Updated the [site overview](getting-started/overview.md) to cover the shared Helms design, locally served fonts and licenses, and the optional guide extension.
 - Documented `npm --prefix site run sync:deps -- --dry-run`, how failed package lookups prevent partial updates, and when the workflow opens a pull request instead of pushing directly.
