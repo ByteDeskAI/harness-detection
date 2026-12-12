@@ -13,18 +13,21 @@
     {
       "id": "claude",
       "label": "Claude Code",
+      "harnessPrompt": "Install Harness Detection in Claude Code from ryanhelms/marketplace.",
       "command": "/plugin install harness-detection --marketplace ryanhelms/marketplace",
       "note": "Restart Claude Code after install (or run npm run dev:claude for zero-install live dev)."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
+      "harnessPrompt": "Add the ryanhelms marketplace on GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/ryanhelms/marketplace",
       "note": "Enable harness-detection@ryanhelms in /plugins."
     },
     {
       "id": "antigravity",
       "label": "Google Antigravity",
+      "harnessPrompt": "Copy the Harness Detection plugin from this marketplace checkout to ~/.gemini/config/plugins/harness-detection for Antigravity.",
       "command": "cp -R plugins/harness-detection ~/.gemini/config/plugins/harness-detection",
       "note": "Ships native .antigravity-plugin/plugin.json, mcp_config.json, and hooks.json."
     }
@@ -59,14 +62,17 @@
   "quickstart": [
     {
       "title": "Scan installed harnesses and write ~/.config/harness-detection/registry.json",
+      "harnessPrompt": "Scan the machine for installed harnesses, include unknown candidates and refresh the Harness Detection registry.",
       "command": "node scripts/harness-detection.mjs scan"
     },
     {
       "title": "Start or install the persistent OS-native live filesystem watcher",
+      "harnessPrompt": "Install the Harness Detection watcher as a persistent service for my user account and start it.",
       "command": "node scripts/harness-detection.mjs watch install-service"
     },
     {
       "title": "Audit cloned plugin repos for hardcoded harness probes to migrate",
+      "harnessPrompt": "Audit the repositories under ~/GitHub/ryanhelms for hardcoded harness checks and direct registry access.",
       "command": "node scripts/harness-detection.mjs audit-repos --root ~/GitHub/ryanhelms"
     }
   ],
