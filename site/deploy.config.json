@@ -1,7 +1,7 @@
 {
   "configured": true,
   "pluginName": "harness-detection",
-  "repository": "https://github.com/ryanhelms/harness-detection",
+  "repository": "https://github.com/Helms-AI/harness-detection",
   "marketplace": "ryanhelms/marketplace",
   "marketplaceAlias": "ryanhelms",
   "sitePath": "site",

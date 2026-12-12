@@ -6,8 +6,8 @@ status: stable
 tags: [overview, architecture, registry, watchers, harnesses]
 generated:
   by: harness-detection/0.2.0
-  at: "2026-12-12T16:21:45Z"
-stale_after: "2027-06-12T16:21:45Z"
+  at: "2026-12-12T18:52:58Z"
+stale_after: "2027-06-12T18:52:58Z"
 ---
 
 # Harness Detection Overview
@@ -37,6 +37,8 @@ Harness Detection is the inaugural reference provider for the open **[Harness SP
 - **Contract-Scoped CloudEvents:** Dispatches typed `instruction.changed`, `policy.changed`, `harness.installed`, and `harness.removed` events to `~/.config/harness-spi/contracts/harness-discovery@1/subscriptions/` while honoring contract-scoped `suppressions/`.
 
 ## Website and dependency updates
+
+Use [Helms-AI/harness-detection](https://github.com/Helms-AI/harness-detection) as the repository in both `site/plugin.site.json` and `site/deploy.config.json`. The shared packages still use the `@ryanhelms` scope.
 
 The [documentation site](https://harness-detection.helms.ai/docs) uses `@ryanhelms/tokens` and `@ryanhelms/ui` for the shared Helms design and `@ryanhelms/docs` for the OKF browser. The site serves Space Grotesk, Geist and Geist Mono locally with their open font licenses. Keyboard focus appears immediately, and the scroll indicator respects reduced motion. The default homepage and `/docs` work without a guide extension.
 
