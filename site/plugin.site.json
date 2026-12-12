@@ -6,7 +6,7 @@
   "summary": "Zero-dependency coding-agent harness discovery plugin writing an atomic ~/.config/harness-detection/ registry, live filesystem watcher, self-evolving 16-harness catalog, declarative push subscribers, and interactive fleet adoption wizard.",
   "marketplace": "ryanhelms/marketplace",
   "marketplaceAlias": "ryanhelms",
-  "repository": "https://github.com/ryanhelms/harness-detection",
+  "repository": "https://github.com/Helms-AI/harness-detection",
   "license": "MIT",
   "customDomain": "harness-detection.helms.ai",
   "harnesses": [
