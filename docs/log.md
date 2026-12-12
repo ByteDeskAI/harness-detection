@@ -2,6 +2,7 @@
 
 ## 2026-12-12
 
+- Updated [package setup](getting-started/overview.md) to use the `@helms-ai` scope on GitHub Packages. Other dependencies continue to install from npm. Website provisioning now uses `Helms-AI/plugin-deploy-vault`.
 - [Version 0.3.2](getting-started/overview.md) — Updated the plugin and website repository links to Helms-AI/harness-detection after the transfer.
 - Updated the [website configuration](getting-started/overview.md) to point to `Helms-AI/harness-detection` after the GitHub transfer.
 - Updated the [site overview](getting-started/overview.md) to cover the shared Helms design, locally served fonts and licenses, and the optional guide extension.
