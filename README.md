@@ -9,19 +9,19 @@ Real-time coding-agent harness discovery, self-evolving 16-harness catalog, live
 ### Claude Code
 
 ```bash
-/plugin install harness-detection --marketplace ryanhelms/marketplace
+/plugin install harness-detection --marketplace Helms-AI/marketplace
 ```
 
 ### OpenAI Codex
 
 ```bash
-codex plugin marketplace add https://github.com/ryanhelms/marketplace
+codex plugin marketplace add https://github.com/Helms-AI/marketplace
 # Enable harness-detection@ryanhelms via /plugins
 ```
 
 ### Google Antigravity
 
-Copy `plugins/harness-detection` from `ryanhelms/marketplace` into `~/.gemini/config/plugins/harness-detection`. Native `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `hooks.json` are bundled.
+Copy `plugins/harness-detection` from `Helms-AI/marketplace` into `~/.gemini/config/plugins/harness-detection`. Native `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `hooks.json` are bundled.
 
 ## Shared Registry Contract (`~/.config/harness-detection/`)
 
@@ -58,5 +58,5 @@ node scripts/harness-detection.mjs status
 node scripts/harness-detection.mjs scan
 node scripts/harness-detection.mjs watch install-service --dry-run
 node scripts/harness-detection.mjs discover
-node scripts/harness-detection.mjs audit-repos --root ~/GitHub/ryanhelms
+node scripts/harness-detection.mjs audit-repos --root ~/GitHub/helms-ai
 ```

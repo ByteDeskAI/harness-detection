@@ -1,7 +1,7 @@
 {
   "catalogVersion": "1.0.0",
   "updatedAt": "2026-12-11T00:00:00Z",
-  "source": "https://raw.githubusercontent.com/ryanhelms/harness-detection/main/catalog/harnesses.json",
+  "source": "https://raw.githubusercontent.com/Helms-AI/harness-detection/main/catalog/harnesses.json",
   "harnesses": [
     {
       "id": "claude",

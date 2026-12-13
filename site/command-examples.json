@@ -7,9 +7,9 @@
   "hd_scan(include_unknown: true)": "Scan the machine for installed harnesses, include unknown candidates and refresh the Harness Detection registry.",
   "harness-detection watch install-service": "Install the Harness Detection watcher as a persistent service for my user account and start it.",
   "hd_watch(action: \"install-service\")": "Install the Harness Detection watcher as a persistent service for my user account and start it.",
-  "codex plugin marketplace add https://github.com/ryanhelms/marketplace\n# Enable harness-detection@ryanhelms via /plugins": "Add the ryanhelms marketplace on GitHub to Codex.\nShow me how to enable harness-detection@ryanhelms in the plugin picker.",
-  "# Inspect live registry & watcher status\nnode scripts/harness-detection.mjs status\n\n# Force a full system rescan (including heuristic unknown-harness discovery)\nnode scripts/harness-detection.mjs scan\n\n# Optionally install persistent OS-native background watcher (macOS LaunchAgent / Linux systemd)\nnode scripts/harness-detection.mjs watch install-service --dry-run\nnode scripts/harness-detection.mjs watch install-service\n\n# Audit cloned repositories for hardcoded harness probes\nnode scripts/harness-detection.mjs audit-repos --root ~/GitHub/ryanhelms": {
-    "harnessPrompt": "Show the Harness Detection registry and watcher status.\nRescan this machine, including unknown harnesses.\nPreview installation of the persistent watcher for my user account.\nIf I approve, install and start the service.\nAudit the repositories under ~/GitHub/ryanhelms for hardcoded harness checks.",
+  "codex plugin marketplace add https://github.com/Helms-AI/marketplace\n# Enable harness-detection@ryanhelms via /plugins": "Add the Helms-AI/marketplace repository on GitHub to Codex.\nShow me how to enable harness-detection@ryanhelms in the plugin picker.",
+  "# Inspect live registry & watcher status\nnode scripts/harness-detection.mjs status\n\n# Force a full system rescan (including heuristic unknown-harness discovery)\nnode scripts/harness-detection.mjs scan\n\n# Optionally install persistent OS-native background watcher (macOS LaunchAgent / Linux systemd)\nnode scripts/harness-detection.mjs watch install-service --dry-run\nnode scripts/harness-detection.mjs watch install-service\n\n# Audit cloned repositories for hardcoded harness probes\nnode scripts/harness-detection.mjs audit-repos --root ~/GitHub/helms-ai": {
+    "harnessPrompt": "Show the Harness Detection registry and watcher status.\nRescan this machine, including unknown harnesses.\nPreview installation of the persistent watcher for my user account.\nIf I approve, install and start the service.\nAudit the repositories under ~/GitHub/helms-ai for hardcoded harness checks.",
     "steps": [
       {
         "harnessPrompt": "Show the Harness Detection registry and watcher status.",
@@ -28,8 +28,8 @@
         "command": "node scripts/harness-detection.mjs watch install-service"
       },
       {
-        "harnessPrompt": "Audit the repositories under ~/GitHub/ryanhelms for hardcoded harness checks.",
-        "command": "node scripts/harness-detection.mjs audit-repos --root ~/GitHub/ryanhelms"
+        "harnessPrompt": "Audit the repositories under ~/GitHub/helms-ai for hardcoded harness checks.",
+        "command": "node scripts/harness-detection.mjs audit-repos --root ~/GitHub/helms-ai"
       }
     ]
   },
@@ -159,7 +159,7 @@
     "command": "node scripts/harness-detection.mjs audit-repos --root . --no-installed",
     "mcp": "{\"name\":\"hd_audit_repos\",\"arguments\":{\"roots\":[\".\"],\"include_installed_plugins\":false}}"
   },
-  "hd_audit_repos(roots: [\"~/GitHub/ryanhelms\"], include_installed_plugins: true)": "Audit installed plugins and repositories under ~/GitHub/ryanhelms for hardcoded harness checks and direct registry access.",
+  "hd_audit_repos(roots: [\"~/GitHub/helms-ai\"], include_installed_plugins: true)": "Audit installed plugins and repositories under ~/GitHub/helms-ai for hardcoded harness checks and direct registry access.",
   "gh pr create": "Open a GitHub pull request for the approved harness migration on this branch.",
   "launchctl bootstrap": "Load the Harness Detection launch agent in my macOS user session.",
   "npm run dev:antigravity -- on": "Link this local Harness Detection checkout to Antigravity for development.",

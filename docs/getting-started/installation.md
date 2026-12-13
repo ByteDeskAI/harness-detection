@@ -6,8 +6,8 @@ status: stable
 tags: [quickstart, install, claude, codex, antigravity]
 generated:
   by: harness-detection/0.1.0
-  at: "2026-12-11T04:00:00Z"
-stale_after: "2027-06-11T00:00:00Z"
+  at: "2026-12-13T22:08:00Z"
+stale_after: "2027-06-13T22:08:00Z"
 ---
 
 # Installation & Quickstart
@@ -19,19 +19,19 @@ Harness Detection requires **Node.js `>=22`** with zero external npm dependencie
 ### Claude Code
 
 ```bash
-/plugin install harness-detection --marketplace ryanhelms/marketplace
+/plugin install harness-detection --marketplace Helms-AI/marketplace
 ```
 
 ### OpenAI Codex
 
 ```bash
-codex plugin marketplace add https://github.com/ryanhelms/marketplace
+codex plugin marketplace add https://github.com/Helms-AI/marketplace
 # Enable harness-detection@ryanhelms via /plugins
 ```
 
 ### Google Antigravity
 
-Copy `plugins/harness-detection` from `ryanhelms/marketplace` into `~/.gemini/config/plugins/harness-detection`, or link a local checkout via `npm run dev:antigravity -- on`. Native `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `hooks.json` are bundled.
+Copy `plugins/harness-detection` from `Helms-AI/marketplace` into `~/.gemini/config/plugins/harness-detection`, or link a local checkout via `npm run dev:antigravity -- on`. Native `.antigravity-plugin/plugin.json`, `mcp_config.json`, and `hooks.json` are bundled.
 
 ## 2. Automatic SessionStart Bootstrap
 
@@ -55,7 +55,7 @@ node scripts/harness-detection.mjs watch install-service --dry-run
 node scripts/harness-detection.mjs watch install-service
 
 # Audit cloned repositories for hardcoded harness probes
-node scripts/harness-detection.mjs audit-repos --root ~/GitHub/ryanhelms
+node scripts/harness-detection.mjs audit-repos --root ~/GitHub/helms-ai
 ```
 
 ## Related Documentation

@@ -4,7 +4,7 @@
   "version": "0.3.2",
   "headline": "Real-time AI harness registry for every plugin",
   "summary": "Zero-dependency coding-agent harness discovery plugin writing an atomic ~/.config/harness-detection/ registry, live filesystem watcher, self-evolving 16-harness catalog, declarative push subscribers, and interactive fleet adoption wizard.",
-  "marketplace": "ryanhelms/marketplace",
+  "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/harness-detection",
   "license": "MIT",
@@ -13,15 +13,15 @@
     {
       "id": "claude",
       "label": "Claude Code",
-      "harnessPrompt": "Install Harness Detection in Claude Code from ryanhelms/marketplace.",
-      "command": "/plugin install harness-detection --marketplace ryanhelms/marketplace",
+      "harnessPrompt": "Install Harness Detection in Claude Code from Helms-AI/marketplace.",
+      "command": "/plugin install harness-detection --marketplace Helms-AI/marketplace",
       "note": "Restart Claude Code after install (or run npm run dev:claude for zero-install live dev)."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
-      "harnessPrompt": "Add the ryanhelms marketplace on GitHub to Codex.",
-      "command": "codex plugin marketplace add https://github.com/ryanhelms/marketplace",
+      "harnessPrompt": "Add the Helms-AI/marketplace repository on GitHub to Codex.",
+      "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
       "note": "Enable harness-detection@ryanhelms in /plugins."
     },
     {
@@ -72,8 +72,8 @@
     },
     {
       "title": "Audit cloned plugin repos for hardcoded harness probes to migrate",
-      "harnessPrompt": "Audit the repositories under ~/GitHub/ryanhelms for hardcoded harness checks and direct registry access.",
-      "command": "node scripts/harness-detection.mjs audit-repos --root ~/GitHub/ryanhelms"
+      "harnessPrompt": "Audit the repositories under ~/GitHub/helms-ai for hardcoded harness checks and direct registry access.",
+      "command": "node scripts/harness-detection.mjs audit-repos --root ~/GitHub/helms-ai"
     },
     {
       "title": "Contributors can enable Plugin Forge and documentation checks before commits",

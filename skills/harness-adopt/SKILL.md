@@ -9,7 +9,7 @@ Use `hd_audit_repos` to discover other plugins, skills, and tools on this machin
 
 ## Interactive Workflow
 
-1. **Scan the fleet:** Call `hd_audit_repos(roots: ["~/GitHub/ryanhelms"], include_installed_plugins: true)` (or user-specified repo roots) to collect ranked repositories, exact file/line findings, whether each repo already consumes `harness-spi` (`alreadyUsesHarnessSpi`), and whether it still has direct `~/.config/harness-detection/` coupling (`hasDirectRegistryCoupling`).
+1. **Scan the fleet:** Call `hd_audit_repos(roots: ["~/GitHub/helms-ai"], include_installed_plugins: true)` (or user-specified repo roots) to collect ranked repositories, exact file/line findings, whether each repo already consumes `harness-spi` (`alreadyUsesHarnessSpi`), and whether it still has direct `~/.config/harness-detection/` coupling (`hasDirectRegistryCoupling`).
 2. **Present ranked findings & confirm targets:** Show a clear table of matched repositories (`name`, `priority`, `findingCount`, `filesAffected`, `alreadyUsesHarnessSpi`, `hasDirectRegistryCoupling`) and ask the user which repositories they want to migrate into PRs right now (never mutate repositories the user hasn't selected).
 3. **For each user-approved repository:**
    - Ensure a clean git working tree and create a feature branch `feat/adopt-harness-spi-discovery`.

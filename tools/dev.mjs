@@ -8,7 +8,7 @@
 //                   (`--sync-plugin`, copying only vendor.json outputs without `.git/`)
 //
 // Zero external dependencies; reads plugin metadata dynamically from manifests so the
-// same script can be adopted across all ryanhelms/* plugin repositories.
+// same script can be adopted across all Helms-AI/* plugin repositories.
 
 import fs from 'node:fs';
 import os from 'node:os';

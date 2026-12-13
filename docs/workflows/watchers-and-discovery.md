@@ -6,8 +6,8 @@ status: stable
 tags: [watchers, subscribers, discovery, catalog, fleet-adoption]
 generated:
   by: harness-detection/0.3.0
-  at: "2026-12-11T12:48:00Z"
-stale_after: "2027-06-11T00:00:00Z"
+  at: "2026-12-13T22:08:00Z"
+stale_after: "2027-06-13T22:08:00Z"
 ---
 
 # Watchers, Subscribers & Self-Evolving Discovery
@@ -46,11 +46,11 @@ bundled catalog/harnesses.json  <  ~/.config/harness-detection/catalog-cache.jso
 
 - **Heuristic discovery (`hd_discover_unknown`):** Scans `~/.*`, `~/.config/*`, and workspace `.*` directories for unregistered folders containing agent-harness fingerprints (`rules/`, `skills/`, `mcp*.json`, `hooks.json`, `AGENTS.md`, `*.mdc`, `*instructions*.md`, `plugins/`) and emits ready-to-validate `suggestedDescriptor` payloads.
 - **Prompt-driven registration (`hd_register_harness` / `harness-discover` skill):** Research any newly released or custom harness, validate its descriptor against `catalog/schema.json`, persist to `custom-harnesses/<id>.json` (live and watched immediately), and optionally patch `catalog/harnesses.json` upstream.
-- **Remote catalog sync (`hd_catalog_update`):** Pull newly published harnesses from `ryanhelms/harness-detection` into `catalog-cache.json` without reinstalling the plugin.
+- **Remote catalog sync (`hd_catalog_update`):** Pull newly published harnesses from `Helms-AI/harness-detection` into `catalog-cache.json` without reinstalling the plugin.
 
 ## Interactive Fleet Adoption (`harness-adopt`)
 
-The `harness-adopt` skill runs `hd_audit_repos` across installed plugin folders and cloned repositories (such as `~/GitHub/ryanhelms`), flags hardcoded harness directory/env/binary probes and direct `~/.config/harness-detection/` coupling, lets you choose target repositories interactively, migrates each approved repo to a zero-dep Harness SPI Level 0-1 `harness-discovery@1` consumer reader (preserving built-in fallback), verifies tests with zero providers and swapped mock providers, and opens clean PRs via `gh pr create`.
+The `harness-adopt` skill runs `hd_audit_repos` across installed plugin folders and cloned repositories (such as `~/GitHub/helms-ai`), flags hardcoded harness directory/env/binary probes and direct `~/.config/harness-detection/` coupling, lets you choose target repositories interactively, migrates each approved repo to a zero-dep Harness SPI Level 0-1 `harness-discovery@1` consumer reader (preserving built-in fallback), verifies tests with zero providers and swapped mock providers, and opens clean PRs via `gh pr create`.
 
 ## Related Documentation
 
