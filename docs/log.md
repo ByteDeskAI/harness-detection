@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Added [Plugin Forge contributor checks](getting-started/overview.md) for staged metadata and repository drift.
 - Switched the [project and site](getting-started/overview.md) to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` and regenerated the lockfile and harness instructions.
 
 ## 2026-12-12

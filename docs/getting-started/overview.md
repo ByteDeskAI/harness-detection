@@ -6,8 +6,8 @@ status: stable
 tags: [overview, architecture, registry, watchers, harnesses]
 generated:
   by: harness-detection/0.2.0
-  at: "2026-12-13T05:56:33Z"
-stale_after: "2027-06-13T05:56:33Z"
+  at: "2026-12-13T21:15:22Z"
+stale_after: "2027-06-13T21:15:22Z"
 ---
 
 # Harness Detection Overview
@@ -35,6 +35,12 @@ Harness Detection is the inaugural reference provider for the open **[Harness SP
 - **Provides `harness-discovery@1` (`hybrid`: `state` + `exec`):** Registers an atomic `0600` provider descriptor in `~/.config/harness-spi/contracts/harness-discovery@1/providers/harness-detection.json` with sub-millisecond `state` reads and `scripts/spi-provider.mjs` `exec` fallback.
 - **Consumes `harness-catalog@1` (`collection`):** Automatically merges external harness definitions dropped into `~/.config/harness-spi/contracts/harness-catalog@1/providers/*.json` alongside its 3-layer catalog.
 - **Contract-Scoped CloudEvents:** Dispatches typed `instruction.changed`, `policy.changed`, `harness.installed`, and `harness.removed` events to `~/.config/harness-spi/contracts/harness-discovery@1/subscriptions/` while honoring contract-scoped `suppressions/`.
+
+## Contributor checks
+
+Run `npm run hooks:install` from the repository root to enable the tracked hooks. When you stage version or adoption files, `node scripts/check-lifecycle.mts` checks the Git index for consistent versions and valid Plugin Forge metadata before the existing documentation checks run.
+
+The read-only Plugin Forge workflow compares the checkout with the baseline in `.forge/` on pull requests, on Mondays at 08:17 UTC and on manual runs. Review reported differences before updating the baseline. These checks leave harness discovery and marketplace releases unchanged.
 
 ## Website and dependency updates
 

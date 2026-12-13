@@ -74,6 +74,11 @@
       "title": "Audit cloned plugin repos for hardcoded harness probes to migrate",
       "harnessPrompt": "Audit the repositories under ~/GitHub/ryanhelms for hardcoded harness checks and direct registry access.",
       "command": "node scripts/harness-detection.mjs audit-repos --root ~/GitHub/ryanhelms"
+    },
+    {
+      "title": "Contributors can enable Plugin Forge and documentation checks before commits",
+      "harnessPrompt": "Enable the tracked pre-commit checks in my Harness Detection source checkout.",
+      "command": "npm run hooks:install"
     }
   ],
   "releases": [
