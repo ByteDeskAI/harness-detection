@@ -1,5 +1,9 @@
 # Documentation Log
 
+## 2026-12-13
+
+- Switched the [project and site](getting-started/overview.md) to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` and regenerated the lockfile and harness instructions.
+
 ## 2026-12-12
 
 - Preserved both URL and file alternatives in the [catalog update command](reference/registry-and-cli.md).
