@@ -32,7 +32,7 @@ function Site(): ReactElement {
 
   return (
     <>
-      <ProductIdentity slug="harness-detection" description="A radar inside the terminal discovers installed clients and follows changes to the local registry." />
+      <ProductIdentity tag={__PLUGIN_META__.tag} />
       <link rel="license" href={geist} title="Geist" />
       <link rel="license" href={geistMono} title="Geist Mono" />
       <link rel="license" href={spaceGrotesk} title="Space Grotesk" />
