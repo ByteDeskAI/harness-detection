@@ -9,6 +9,7 @@ import {
 } from '../lib/catalog.mjs';
 import { discoverUnknownHarnesses } from '../lib/discover.mjs';
 import { readEvents } from '../lib/events.mjs';
+import { iconIndex, iconOption, iconTheme } from '../lib/models/icons.mjs';
 import { listModels } from '../lib/models/index.mjs';
 import { fromCli, modelOperation } from '../lib/models/operation.mjs';
 import { serveMcp } from '../lib/mcp.mjs';
@@ -93,11 +94,11 @@ function usage() {
       '',
       'Usage:',
       '  harness-detection mcp',
-      '  harness-detection status',
+      '  harness-detection status ' + iconOption.usage,
       '  harness-detection ' + modelOperation.usage,
-      '  harness-detection scan [--harnesses a,b] [--no-unknown] [--no-events]',
-      '  harness-detection get <id> [--rescan]',
-      '  harness-detection workspace [<dir>] [--emit-events]',
+      '  harness-detection scan [--harnesses a,b] [--no-unknown] [--no-events] ' + iconOption.usage,
+      '  harness-detection get <id> [--rescan] ' + iconOption.usage,
+      '  harness-detection workspace [<dir>] [--emit-events] ' + iconOption.usage,
       '  harness-detection watch status|start|stop|restart|run|install-service|uninstall-service [--dry-run] [--mode <m>]',
       '  harness-detection events [--limit <n>] [--harness <id>] [--type <t>] [--scope global|project]',
       '  harness-detection subscribers list|register|unregister|test ...',
@@ -107,6 +108,8 @@ function usage() {
       '',
       'Model discovery modes (default auto)',
       ...modelOperation.help,
+      '',
+      iconOption.usage + '  ' + iconOption.schema.description,
       '',
     ].join('\n'),
   );
@@ -136,6 +139,7 @@ async function main() {
   const { positionals, flags } = parseFlags(rest);
 
   if (cmd === 'status') {
+    const theme = iconTheme(flags.icons);
     const reg = readJsonSafe(registryPath(), null) || scanSystem({ skipVersionExec: true }).registry;
     out({
       ok: true,
@@ -146,6 +150,7 @@ async function main() {
       catalogLayers: reg.catalogLayers,
       summary: reg.summary,
       detectedIds: reg.detectedIds,
+      ...iconIndex(reg.detectedIds, theme),
       subscriberCount: listSubscribers().length,
       updatedAt: reg.updatedAt,
     });
@@ -155,6 +160,7 @@ async function main() {
   if (cmd === 'scan') {
     out(
       scanSystem({
+        icons: flags.icons,
         harnessIds: splitCsv(flags.harnesses ?? flags.harness) || null,
         includeUnknown: !flags['no-unknown'],
         emitEvents: !flags['no-events'],
@@ -166,13 +172,13 @@ async function main() {
   if (cmd === 'get') {
     const id = positionals[0] || flags.id;
     if (!id) throw new Error('Usage: harness-detection get <id> [--rescan]');
-    out(getHarnessDetail(id, { rescan: Boolean(flags.rescan) }));
+    out(getHarnessDetail(id, { rescan: Boolean(flags.rescan), icons: flags.icons }));
     return;
   }
 
   if (cmd === 'workspace') {
     const dir = positionals[0] || flags.repo || process.cwd();
-    out(scanWorkspace(dir, { emitEvents: Boolean(flags['emit-events']) }));
+    out(scanWorkspace(dir, { emitEvents: Boolean(flags['emit-events']), icons: flags.icons }));
     return;
   }
 

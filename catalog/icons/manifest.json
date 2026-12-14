@@ -1,0 +1,57 @@
+[
+  {
+    "id": "codex",
+    "theme": "light",
+    "file": "codex-light.png",
+    "sha256": "dba35d8f82654b738173386aecaa29c6728ad0e0cb9116a352f15d0996ee10af",
+    "source": "OpenAI ChatGPT for macOS 26.1209.32027 · Contents/Resources/icon-codex-light.png",
+    "sourceSha256": "de7d43f3386105ab20952958c2c25beb0d903e2aeb6e1aef57c49a648c0d1c07"
+  },
+  {
+    "id": "codex",
+    "theme": "dark",
+    "file": "codex-dark.png",
+    "sha256": "7077ad19eb61ee075a1ab0a2f27b16c6719cb284c1e85f85dc600a96492ac178",
+    "source": "OpenAI ChatGPT for macOS 26.1209.32027 · Contents/Resources/icon-codex-dark-color.png",
+    "sourceSha256": "69fb4384e161be8a20dcb94a9ac34aea4fbfaeb67514110a71e7b0732eccb0fc"
+  },
+  {
+    "id": "claude",
+    "theme": "any",
+    "file": "claude.png",
+    "sha256": "c472e67877436af785649a7c101d73c15019dcc2ba174aedc8787acfdcc27e85",
+    "source": "https://claude.com/icon.png",
+    "sourceSha256": "733f24f4c52acb15eb0fbded1cf40eb42b4ba8e62b882acac70b6234b50919a8"
+  },
+  {
+    "id": "gemini-cli",
+    "theme": "any",
+    "file": "gemini-cli.png",
+    "sha256": "6b9700d6b547a61f0dd105431ce626bf6aabb6184a888a5d0ead233ba060eca3",
+    "source": "https://geminicli.com/icon.png",
+    "sourceSha256": "351e9f5b1bf863d738cd7be4ed040a625a1419450ae7fc490143e4042b7c2438"
+  },
+  {
+    "id": "ollama",
+    "theme": "any",
+    "file": "ollama.png",
+    "sha256": "266c980fef595e9c7e4d2f505a01e1f2a58454c74d78ef472f570cc981959d5f",
+    "source": "https://ollama.com/public/apple-touch-icon.png",
+    "sourceSha256": "8a5d4f0444d756d1d64c6615eb163ecd71fba180bd07c4199e88461c921778d1"
+  },
+  {
+    "id": "lmstudio",
+    "theme": "any",
+    "file": "lmstudio.png",
+    "sha256": "8751232da964889197646e68c2fbe1f477f2202c3d185dc7981f280703815445",
+    "source": "https://lmstudio.ai/assets/marketing/logo-192x192.png",
+    "sourceSha256": "e79ff2ac0fece5c0a76fcb8b20a29226794d11824ee7c7a2f521dcde0f88e12b"
+  },
+  {
+    "id": "generic",
+    "theme": "any",
+    "file": "generic.png",
+    "sha256": "7eb086d554aa0035361ba53b2293fa68ef00b62baa705d4eafd9b007e311ff02",
+    "source": "Harness Detection terminal glyph"
+  }
+]

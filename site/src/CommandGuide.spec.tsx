@@ -111,7 +111,11 @@ it('copies only the active model discovery example when moving between tabs by k
     value: { writeText: async (value: string): Promise<void> => { copied.push(value); } },
   });
   try {
-    for (const entry of [catalog.hd_list_models, catalog['models [--harnesses a,b] [--mode auto|cache-only|refresh]']]) {
+    for (const entry of [
+      catalog.hd_list_models,
+      catalog['models [--harnesses a,b] [--mode auto|cache-only|refresh]'],
+      catalog['node scripts/harness-detection.mjs models --mode cache-only --icons dark'],
+    ]) {
       const view = render(<CommandExample label="model discovery" {...entry} />);
       for (const expected of [entry.harnessPrompt, entry.command, entry.mcp]) {
         const selected = screen.getByRole('tab', { selected: true });

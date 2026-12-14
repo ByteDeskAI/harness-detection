@@ -2,6 +2,10 @@
 
 ## 2026-12-14
 
+- [Version 0.5.0](index.md) — Request offline harness icons in light or dark themes through the CLI, MCP, Node API and Harness SPI. Each icon includes a Base64 PNG, a SHA-256 digest and a fallback indicator.
+
+- Documented [optional harness icons](reference/models.md#harness-icons), theme selection, fallback behavior and [response locations](reference/registry-and-cli.md#optional-harness-icons).
+
 - [Version 0.4.0](index.md) — Discover installed harnesses, model routes and per-model reasoning levels and defaults through the CLI, MCP, Node API and Harness SPI. Reuse cached results or refresh metadata on demand.
 
 - Added [model discovery](reference/models.md) with per-model effort choices, an on-demand cache and matching Node, CLI, MCP and Harness SPI interfaces. Documented the regression coverage gate.

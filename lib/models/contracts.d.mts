@@ -1,10 +1,26 @@
 /** Stable additive list-models extension of harness-discovery@1. */
 export type Mode = 'auto' | 'cache-only' | 'refresh';
-export interface ModelRequest {
+export type IconTheme = 'light' | 'dark';
+export interface IconRequest {
+  readonly icons?: IconTheme;
+}
+export interface HarnessIcon {
+  readonly mimeType: 'image/png';
+  readonly base64: string;
+  readonly sha256: string;
+  readonly fallback: boolean;
+}
+export interface IconFields {
+  readonly icon?: HarnessIcon;
+}
+export interface IconIndex {
+  readonly icons?: Readonly<Record<string, HarnessIcon>>;
+}
+export interface ModelRequest extends IconRequest {
   readonly harnessIds?: readonly string[];
   readonly mode?: Mode;
 }
-export interface ModelToolArguments {
+export interface ModelToolArguments extends IconRequest {
   readonly harness_ids?: readonly string[];
   readonly mode?: Mode;
 }
@@ -33,7 +49,7 @@ export interface Inventory {
   readonly source: Source | null;
   readonly models: readonly Model[];
 }
-export interface HarnessModels extends Inventory {
+export interface HarnessModels extends Inventory, IconFields {
   readonly id: string;
   readonly kind: 'harness' | 'local';
   readonly catalogSource: string;

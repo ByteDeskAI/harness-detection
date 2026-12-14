@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (2026-12-14)
+
+- Request offline harness icons in light or dark themes through the CLI, MCP, Node API and Harness SPI. Each icon includes a Base64 PNG, a SHA-256 digest and a fallback indicator.
+
 ## 0.4.0 (2026-12-14)
 
 - Discover installed harnesses, model routes and per-model reasoning levels and defaults through the CLI, MCP, Node API and Harness SPI. Reuse cached results or refresh metadata on demand.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Harness SPI v0.2 exec wire handler for harness-detection implementing harness-discovery@1.
 import fs from 'node:fs';
+import { iconIndex, iconTheme, InvalidIconTheme, withIcons } from '../lib/models/icons.mjs';
 import { modelOperation } from '../lib/models/operation.mjs';
 import { InvalidModelRequest, listModels } from '../lib/models/index.mjs';
 import { discoverUnknownHarnesses } from '../lib/discover.mjs';
@@ -52,6 +53,7 @@ async function main() {
     }
 
     if (op === 'detect') {
+      const theme = iconTheme(params.icons);
       const reg = loadOrScanRegistry(env);
       const detected = new Set(Array.isArray(reg.detectedIds) ? reg.detectedIds : []);
       const harnesses = { ...(reg.harnesses || {}) };
@@ -73,7 +75,7 @@ async function main() {
       writeResp({
         id: reqId,
         ok: true,
-        result: { detectedIds: [...detected].sort(), harnesses, updatedAt: reg.updatedAt || null },
+        result: { detectedIds: [...detected].sort(), harnesses: withIcons(harnesses, theme), updatedAt: reg.updatedAt || null },
       });
       return;
     }
@@ -93,7 +95,7 @@ async function main() {
         writeResp({ id: reqId, ok: false, error: { code: 'INVALID_PARAMS', message: 'Missing param "id"', retryable: false } });
         return;
       }
-      const det = getHarnessDetail(params.id, { env, rescan: false });
+      const det = getHarnessDetail(params.id, { env, rescan: false, icons: params.icons });
       let harness = null;
       if (det.ok && det.harness) {
         const { rulebookAdapter: _ra, rulebookInitialized: _ri, ...rest } = det.harness;
@@ -114,20 +116,23 @@ async function main() {
     }
 
     if (op === 'scan') {
+      const theme = iconTheme(params.icons);
       if (params.scope === 'project' && params.repoRoot) {
         const ws = scanWorkspace(params.repoRoot, { env, emitEvents: false });
+        const detectedIds = ws.workspace?.detectedIds || [];
         writeResp({
           id: reqId,
           ok: true,
-          result: { detectedIds: ws.workspace?.detectedIds || [], updatedAt: ws.workspace?.updatedAt || new Date().toISOString() },
+          result: { detectedIds, ...iconIndex(detectedIds, theme), updatedAt: ws.workspace?.updatedAt || new Date().toISOString() },
         });
         return;
       }
-      const res = scanSystem({ env, skipVersionExec: true, emitEvents: false });
+      const { registry } = scanSystem({ env, skipVersionExec: true, emitEvents: false });
+      const { detectedIds, updatedAt } = registry;
       writeResp({
         id: reqId,
         ok: true,
-        result: { detectedIds: res.registry?.detectedIds || [], updatedAt: res.registry?.updatedAt || new Date().toISOString() },
+        result: { detectedIds, ...iconIndex(detectedIds, theme), updatedAt },
       });
       return;
     }
@@ -144,7 +149,7 @@ async function main() {
       error: { code: 'UNSUPPORTED_OP', message: `Unsupported op "${op}"`, retryable: false },
     });
   } catch (err) {
-    if (err instanceof InvalidModelRequest) {
+    if (err instanceof InvalidModelRequest || err instanceof InvalidIconTheme) {
       writeResp({ id: reqId, ok: false, error: { code: 'INVALID_PARAMS', message: err.message, retryable: false } });
       return;
     }

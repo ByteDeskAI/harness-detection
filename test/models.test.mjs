@@ -38,7 +38,11 @@ test('CLI, Node, SPI and MCP share a private cache and return the same versioned
   const cold = await listModels({ ...req, mode: 'cache-only' }, { env });
   assert.equal(cold.harnesses[0]?.reason, 'cache-miss');
   assert.ok(!fs.existsSync(path.join(root, 'calls')));
-  const [live, concurrent] = await Promise.all([listModels(req, { env }), listModels(req, { env })]);
+  const [live, concurrent, dark] = await Promise.all([
+    listModels(req, { env }), listModels(req, { env }), listModels({ ...req, icons: 'dark' }, { env }),
+  ]);
+  assert.equal(dark.harnesses[0]?.icon?.fallback, false);
+  assert.ok(live.harnesses.every(row => !row.icon));
   assert.deepEqual(concurrent, live);
   const row = live.harnesses[0];
   assert.ok(row);
@@ -71,6 +75,7 @@ test('CLI, Node, SPI and MCP share a private cache and return the same versioned
   const file = path.join(dir, fs.readdirSync(dir)[0] ?? '');
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);
   const raw = fs.readFileSync(file, 'utf8');
+  assert.doesNotMatch(raw, /"icon"|"base64"/);
   assert.ok(!raw.includes(secret) && !raw.includes(root));
   const entry = JSON.parse(raw);
   entry.timestamp -= 301000;

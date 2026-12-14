@@ -6,8 +6,8 @@ status: stable
 tags: [models, reasoning, thinking, cli, mcp, spi]
 generated:
   by: process:harness-detection
-  at: "2026-12-14T07:54:00Z"
-stale_after: "2027-06-14T07:54:00Z"
+  at: "2026-12-14T08:12:18Z"
+stale_after: "2027-06-14T08:12:18Z"
 ---
 
 # Model discovery for pickers and integrations
@@ -28,9 +28,43 @@ node scripts/harness-detection.mjs models --harnesses codex,pi --mode refresh
 
 The CLI prints JSON. The MCP tool `hd_list_models` returns the same snapshot in `structuredContent` and as JSON text in `content[0].text`. Its arguments for the second example are `{"harness_ids":["codex","pi"],"mode":"refresh"}`. Set `HARNESS_DETECTION_NO_AUTOSTART=1` when launching the stdio server if you only need on-demand reads and want to skip the existing watcher bootstrap.
 
+## Harness icons
+
+Harness Detection 0.5.0 adds the optional `harness-icons` feature. Ask your harness to show cached model choices with dark-theme icons.
+
+```sh
+node scripts/harness-detection.mjs models --mode cache-only --icons dark
+```
+
+Send `{"mode":"cache-only","icons":"dark"}` to `hd_list_models` or use the same object as SPI `list-models` params. Choose `light` or `dark` for the current theme. For releases before 0.5.0, omit `icons`. Omitting it also keeps current responses compact. The option works in every discovery mode.
+
+Each `harnesses[]` row can carry one `icon`. It belongs to the harness or local runtime. Models from other providers on that route share the harness icon.
+
+| Field | Meaning |
+| --- | --- |
+| `mimeType` | `image/png` for a 64 × 64 image |
+| `base64` | Standard Base64 of the PNG bytes without a data URL prefix |
+| `sha256` | Lowercase SHA-256 of the decoded bytes, suitable as an image cache key |
+| `fallback` | `true` for the generic terminal glyph |
+
+Decode the bytes once per hash. For a web client, set an image element's `src` to `data:image/png;base64,` followed by `icon.base64`. Native clients can pass decoded bytes to their image loader. Keep the harness ID as the identity. On a theme change, use a cache-only read. Treat an absent icon as a request to show the text label.
+
+```js
+import { listModels } from './lib/models/index.mjs';
+
+const snapshot = await listModels({ mode: 'cache-only', icons: 'dark' });
+for (const { id, icon } of snapshot.harnesses) {
+  if (icon) console.log(id, icon.sha256, Buffer.from(icon.base64, 'base64').length);
+}
+```
+
+The package includes Codex light and dark artwork and shared artwork for Claude Code, Gemini CLI, Ollama and LM Studio. Other IDs, including custom and SPI-contributed tools, receive a generic glyph. A missing or damaged image falls back to that glyph if available. Images load from the installed package without network requests or extra probes. No image bytes are written to model caches, registries or event logs.
+
+The marks identify their respective products and remain the property of their owners. `catalog/icons/manifest.json` records the sources and hashes of the originals and bundled PNGs.
+
 ## Node API
 
-Use the public module from the installed plugin root. Its TypeScript declarations export `ModelRequest`, `ModelSnapshot`, `HarnessModels`, `Model` and `Effort`. CLI and MCP independently translate their arguments for the same operation. Neither calls the other.
+Use the public module from the installed plugin root. Its TypeScript declarations export `ModelRequest`, `ModelSnapshot`, `HarnessModels`, `Model`, `Effort`, `IconTheme` and `HarnessIcon`. CLI and MCP independently translate their arguments for the same operation. Neither calls the other.
 
 ```js
 import { listModels } from './lib/models/index.mjs';
@@ -43,7 +77,7 @@ For a picker, render installation evidence and cached choices immediately. On se
 
 ## Harness SPI
 
-Resolve the existing `harness-discovery@1` provider. Check its `features` for `list-models` and use its advertised exec transport and timeout. State files do not serve this operation. Older providers may lack the feature. The SPI 0.2 envelope and contract version 1.0.0 stay unchanged. Write one JSON line to the provider's stdin and read the snapshot from `result` when `ok` is true.
+Resolve the existing `harness-discovery@1` provider. Check its `features` for `list-models` and, when requesting icons, `harness-icons`. Use its advertised exec transport and timeout. State files do not serve this operation. Older providers may lack the feature. The SPI 0.2 envelope and contract version 1.0.0 stay unchanged. Write one JSON line to the provider's stdin and read the snapshot from `result` when `ok` is true.
 
 ```json
 {"spi":"0.2","id":"picker-1","contract":"harness-discovery@1","op":"list-models","params":{"harnessIds":["codex","pi"],"mode":"refresh"}}
@@ -53,7 +87,7 @@ This versioned provider extension needs no separate service. A client that restr
 
 ## Version 1 result
 
-The top level contains `ok: true`, `schemaVersion: 1` and `harnesses[]`. An individual failure leaves other sources usable. Omitting the filter returns detected entries. Explicitly selecting a known but absent tool returns an `absent` row. Empty filters, unknown IDs, more than 128 IDs, unknown fields and invalid modes fail validation.
+The top level contains `ok: true`, `schemaVersion: 1` and `harnesses[]`. An individual failure leaves other sources usable. Omitting the filter returns detected entries. Explicitly selecting a known but absent tool returns an `absent` row. Empty filters, unknown IDs, more than 128 IDs, unknown fields, invalid themes and invalid modes fail validation.
 
 | Field on each harness | Meaning |
 | --- | --- |

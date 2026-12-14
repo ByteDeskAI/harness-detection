@@ -1,4 +1,9 @@
 {
+  "node scripts/harness-detection.mjs models --mode cache-only --icons dark": {
+    "harnessPrompt": "Show cached model choices with dark-theme harness icons, without starting any model probes.",
+    "command": "node scripts/harness-detection.mjs models --mode cache-only --icons dark",
+    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"mode\":\"cache-only\",\"icons\":\"dark\"}}"
+  },
   "hd_list_models": {
     "harnessPrompt": "Show installed tools and cached model choices without starting a probe.",
     "command": "node scripts/harness-detection.mjs models --mode cache-only",

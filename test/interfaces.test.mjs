@@ -21,6 +21,13 @@ test('all modes in help and MCP schema round-trip to the same canonical model re
   assert.deepEqual(tool.inputSchema, modelOperation.inputSchema);
   assert.equal(tool.inputSchema.properties.mode.default, 'auto');
   assert.ok(help.includes('models [--harnesses a,b] [--mode ' + tool.inputSchema.properties.mode.enum.join('|') + ']'));
+  const themes = tool.inputSchema.properties.icons.enum;
+  assert.deepEqual(themes, ['light', 'dark']);
+  assert.ok(help.includes('[--icons ' + themes.join('|') + ']'));
+  for (const name of ['hd_status', 'hd_scan', 'hd_get_harness', 'hd_scan_workspace']) {
+    const entry = rpc.result.tools.find((/** @type {{ name: string }} */ t) => t.name === name);
+    assert.deepEqual(entry.inputSchema.properties.icons, tool.inputSchema.properties.icons);
+  }
   assert.deepEqual(fromCli([]), fromMcp({}));
   for (const mode of modelOperation.inputSchema.properties.mode.enum) {
     assert.deepEqual(fromCli(['--mode=' + mode, '--harnesses=codex,pi']), fromMcp({ mode, harness_ids: ['codex', 'pi'] }));

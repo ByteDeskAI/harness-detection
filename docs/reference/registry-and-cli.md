@@ -6,8 +6,8 @@ status: stable
 tags: [reference, schema, cli, mcp, registry, env]
 generated:
   by: harness-detection/0.3.0
-  at: "2026-12-14T07:35:00Z"
-stale_after: "2027-06-14T07:35:00Z"
+  at: "2026-12-14T08:10:00Z"
+stale_after: "2027-06-14T08:10:00Z"
 ---
 
 # Registry Contract, CLI & MCP Reference
@@ -44,6 +44,19 @@ All directories use `0700` and files use `0600` permissions; JSON files are writ
 | `hd_register_harness` | `catalog register --file <json>` / `catalog remove <id>` | Validate and register/remove custom harness descriptors (live & watched immediately) |
 | `hd_catalog_update` | `catalog update [--url <u\|file>] [--dry-run]` | Pull latest upstream harness catalog into `catalog-cache.json` |
 | `hd_audit_repos` | `audit-repos [--root <dir>...] [--no-installed]` | Scan cloned repos & installed plugins for hardcoded harness probes and direct registry coupling |
+
+### Optional harness icons
+
+The first five commands above accept `--icons light` or `--icons dark`. Their MCP tools accept the same theme in `icons`. Omit the option for a compact response. See [PNG fields and decoding](models.md#harness-icons).
+
+| Response | Icon location |
+| --- | --- |
+| Status | `icons[id]` for detected IDs |
+| Models | `harnesses[].icon` |
+| System or workspace scan | `registry.harnesses[id].icon` or `workspace.harnesses[id].icon` |
+| Single harness | `harness.icon` |
+
+The Node scanner functions accept `icons` in their options. For `harness-discovery@1`, check for the `harness-icons` feature and use the exec transport with `params.icons`. SPI `detect` returns `harnesses[id].icon`, `get-harness` returns `harness.icon` and `scan` returns `icons[id]`. The state transport and raw registry resources stay compact.
 
 ### MCP Resources (2)
 

@@ -1,7 +1,7 @@
 {
   "name": "harness-detection",
   "displayName": "Harness Detection",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "headline": "Find the coding tools on your machine",
   "summary": "See which coding tools are installed, which models they report and which reasoning settings each model supports.",
   "marketplace": "Helms-AI/marketplace",
@@ -56,7 +56,7 @@
     {
       "kind": "mcp",
       "name": "harness-detection",
-      "summary": "Use hd_list_models for model routes and per-model effort. The stdio MCP server exposes 12 tools and 2 resources."
+      "summary": "Use hd_list_models for model routes, per-model effort and optional light or dark harness icons. The stdio MCP server exposes 12 tools and 2 resources."
     }
   ],
   "quickstart": [
@@ -66,10 +66,10 @@
       "command": "node scripts/harness-detection.mjs scan"
     },
     {
-      "title": "Show cached model choices for installed tools",
-      "harnessPrompt": "Show installed tools and cached model choices without starting a probe.",
-      "command": "node scripts/harness-detection.mjs models --mode cache-only",
-      "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"mode\":\"cache-only\"}}"
+      "title": "Show cached model choices with harness icons",
+      "harnessPrompt": "Show cached model choices with dark-theme harness icons, without starting any model probes.",
+      "command": "node scripts/harness-detection.mjs models --mode cache-only --icons dark",
+      "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"mode\":\"cache-only\",\"icons\":\"dark\"}}"
     },
     {
       "title": "Start or install the persistent OS-native live filesystem watcher",
@@ -88,6 +88,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.5.0",
+      "date": "2026-12-14",
+      "summary": "Request offline harness icons in light or dark themes through the CLI, MCP, Node API and Harness SPI. Each icon includes a Base64 PNG, a SHA-256 digest and a fallback indicator."
+    },
     {
       "version": "0.4.0",
       "date": "2026-12-14",
