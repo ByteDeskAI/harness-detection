@@ -2,8 +2,8 @@
   "name": "harness-detection",
   "displayName": "Harness Detection",
   "version": "0.3.2",
-  "headline": "Real-time AI harness registry for every plugin",
-  "summary": "Zero-dependency coding-agent harness discovery plugin writing an atomic ~/.config/harness-detection/ registry, live filesystem watcher, self-evolving 16-harness catalog, declarative push subscribers, and interactive fleet adoption wizard.",
+  "headline": "Find the coding tools on your machine",
+  "summary": "Harness Detection keeps a local list of the harnesses you’ve installed. Your plugins can use that list and pick up changes as they happen.",
   "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/harness-detection",
@@ -15,14 +15,14 @@
       "label": "Claude Code",
       "harnessPrompt": "Install Harness Detection in Claude Code from Helms-AI/marketplace.",
       "command": "/plugin install harness-detection --marketplace Helms-AI/marketplace",
-      "note": "Restart Claude Code after install (or run npm run dev:claude for zero-install live dev)."
+      "note": "Restart Claude Code after installation. For local development, ask, “Start Claude Code with this checkout of Harness Detection without installing it.”"
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
       "harnessPrompt": "Add the Helms-AI/marketplace repository on GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
-      "note": "Enable harness-detection@ryanhelms in /plugins."
+      "note": "Enable harness-detection@ryanhelms in the plugins menu."
     },
     {
       "id": "antigravity",
