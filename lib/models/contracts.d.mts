@@ -22,6 +22,8 @@ export interface ModelRequest extends IconRequest {
 }
 export interface ModelToolArguments extends IconRequest {
   readonly view?: ModelView;
+  readonly include_effort?: boolean;
+  readonly cached_icon_uris?: readonly string[];
   readonly background_refresh?: boolean;
   readonly harness_ids?: readonly string[];
   readonly mode?: Mode;
@@ -32,7 +34,14 @@ export interface Effort {
   readonly default: string | null;
   readonly source: 'reasoning-levels' | 'effort-levels' | 'variants' | 'pi-ai' | null;
 }
+export interface ModelCapabilities {
+  readonly kind: 'chat' | 'embedding' | 'decision' | 'unknown';
+  readonly contextWindow: number | null;
+  readonly vision: boolean | null;
+  readonly tools: boolean | null;
+}
 export interface Model {
+  readonly capabilities: ModelCapabilities;
   readonly id: string;
   readonly type: string | null;
   readonly provider: string | null;
@@ -119,16 +128,25 @@ export interface ModelSummary extends Pick<HarnessModels, 'id' | 'status' | 'fre
   readonly count: number;
   readonly iconUri?: string;
 }
-export interface PickerModel extends Pick<Model, 'id' | 'provider' | 'type'> {
+export interface PickerModel extends Pick<Model, 'id' | 'provider' | 'type' | 'capabilities' | 'resolvedId'> {
+  readonly effort?: Effort;
+  readonly variants?: readonly string[];
   readonly routeId: string;
   readonly displayName: string;
 }
+export interface PickerProvider {
+  readonly id: string | null;
+  readonly name: string;
+  readonly iconUri?: string;
+}
 export interface PickerRow extends ModelSummary {
+  readonly providers: readonly PickerProvider[];
   readonly models: readonly PickerModel[];
 }
 export interface CompactSnapshot<V extends 'summary' | 'picker', T extends ModelSummary> {
   readonly ok: true;
   readonly schemaVersion: 1;
+  readonly images?: Readonly<Record<string, HarnessIcon>>;
   readonly view: V;
   readonly harnesses: readonly T[];
 }
@@ -137,4 +155,19 @@ export interface ModelToolResult {
   readonly structuredContent: ModelToolSnapshot;
   readonly content: readonly [{ readonly type: 'text'; readonly text: string }];
   readonly isError: false;
+}
+
+/** Supplied by the calling application after a user initiates generation. */
+export interface GenerationCheck {
+  readonly harness: PickerRow;
+  readonly routeId: string;
+  readonly generate: (harnessId: string, route: PickerModel) => Promise<GenerationReceipt>;
+}
+export interface GenerationReceipt {
+  readonly routeId: string;
+  readonly outcome: 'generated' | 'denied' | 'inconclusive';
+}
+export interface GenerationResult {
+  readonly routeId: string;
+  readonly availability: 'verified' | 'unavailable' | 'unknown';
 }

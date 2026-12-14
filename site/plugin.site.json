@@ -1,7 +1,7 @@
 {
   "name": "harness-detection",
   "displayName": "Harness Detection",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "headline": "Find the coding tools on your machine",
   "summary": "See which coding tools are installed, which models they report and which reasoning settings each model supports.",
   "marketplace": "Helms-AI/marketplace",
@@ -56,7 +56,7 @@
     {
       "kind": "mcp",
       "name": "harness-detection",
-      "summary": "Use hd_list_models for cached counts, compact choices or full effort details. Refresh one selection in the background and cache themed icons by URI."
+      "summary": "Group choices by provider, filter chat models by capability and request reasoning options and missing icons in one hd_list_models call."
     }
   ],
   "quickstart": [
@@ -67,9 +67,9 @@
     },
     {
       "title": "Show cached model choices with harness icons",
-      "harnessPrompt": "Show cached model choices with dark-theme harness icons, without starting any model probes.",
+      "harnessPrompt": "Show cached model choices across providers with reasoning settings and dark icons. Skip probes.",
       "command": "node scripts/harness-detection.mjs models --mode cache-only --icons dark",
-      "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"view\":\"picker\",\"mode\":\"cache-only\",\"icons\":\"dark\"}}"
+      "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"view\":\"picker\",\"mode\":\"cache-only\",\"icons\":\"dark\",\"cached_icon_uris\":[],\"include_effort\":true}}"
     },
     {
       "title": "Start or install the persistent OS-native live filesystem watcher",
@@ -88,6 +88,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.7.0",
+      "date": "2026-12-14",
+      "summary": "Group models by provider and show capabilities, themed provider icons and optional reasoning controls in one picker request."
+    },
     {
       "version": "0.6.0",
       "date": "2026-12-14",

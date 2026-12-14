@@ -6,8 +6,8 @@ status: stable
 tags: [models, reasoning, thinking, cli, mcp, spi]
 generated:
   by: process:harness-detection
-  at: "2026-12-14T16:44:00Z"
-stale_after: "2027-06-14T16:44:00Z"
+  at: "2026-12-14T17:51:00Z"
+stale_after: "2027-06-14T17:51:00Z"
 ---
 
 # Model discovery for pickers and integrations
@@ -45,6 +45,22 @@ Background refresh requires a compact view, explicit auto mode and exactly one h
 
 Request a theme on either compact view to receive `harness-detection://icons/{sha256}`. Discover the template through `resources/templates/list` and pass the returned URI to `resources/read` for a PNG `blob`. Cache it by URI across harnesses and themes. Legacy full requests still embed image data. CLI, Node and SPI keep their existing arguments.
 
+## Provider picker and image cache
+
+In 0.7.0, omit `harness_ids` to list every detected harness and provider. A first launch can use this single MCP request. Use `cache-only` for an immediate read with no probes. The capability-aware cache uses a new key, so an upgrade needs one `auto` or `refresh` read before cached choices appear.
+
+```json
+{"view":"picker","mode":"auto","icons":"dark","cached_icon_uris":[],"include_effort":true}
+```
+
+Each harness has a `providers` array with one `id`, friendly `name` and optional `iconUri` per group. Match the model's nullable `provider` to that ID within the same harness. A null ID uses the harness label. Keep the opaque `routeId` for selection. A model's `resolvedId` is null when the source has no alias resolution. Set `include_effort` only on picker requests to receive each model's full `effort` and raw `variants`. Clear incompatible effort when changing routes. Never invent a default.
+
+Picker and full rows include `capabilities.kind` (chat, embedding, decision or unknown), `contextWindow` in tokens, `vision` and `tools`. Missing numerical or boolean evidence is null. Use only chat rows for a chat picker. Preserve unknowns separately. Classification uses explicit types, native chat lists, recognized Pi text APIs, OpenCode text output with tools or Ollama metadata. The original nullable `type` stays unchanged for route identity. Names alone never determine capabilities.
+
+With a theme on summary or picker, omit `cached_icon_uris` for references only. Pass an empty array for the first batch. Cache each entry of `structuredContent.images` by its full URI and send up to 128 cached URIs on later reads, including after a theme change. The response contains each missing referenced PNG once and an empty object on a complete hit. Each value has the same fields as a harness icon. Ignore unknown hashes and use `resources/read` for individual misses. No model contains image bytes.
+
+The Node API also exports `verifyGeneration({ harness, routeId, generate })`. Supply a current picker row and an application callback for a user-initiated generation. It receives the harness ID and selected route and returns a receipt with the actual route ID and outcome (`generated`, `denied` or `inconclusive`). Only a matching generation confirms `verified`. A matching denial yields `unavailable`. Other outcomes, exceptions and mismatched receipts yield `unknown`. Missing, stale, non-chat and unreported routes skip the callback. The callback may incur provider charges. Discovery never invokes it or stores generation results.
+
 ## Harness icons
 
 Harness Detection 0.5.0 adds the optional `harness-icons` feature. Ask your harness to show cached model choices with dark-theme icons.
@@ -55,7 +71,7 @@ node scripts/harness-detection.mjs models --mode cache-only --icons dark
 
 Send `{"mode":"cache-only","icons":"dark"}` to `hd_list_models` or use the same object as SPI `list-models` params. Choose `light` or `dark` for the current theme. For releases before 0.5.0, omit `icons`. Omitting it also keeps current responses compact. The option works in every discovery mode.
 
-Each `harnesses[]` row can carry one `icon`. It belongs to the harness or local runtime. Models from other providers on that route share the harness icon.
+Each `harnesses[]` row can carry one `icon`. It belongs to the harness or local runtime. Compact picker groups can also reference separate provider artwork.
 
 | Field | Meaning |
 | --- | --- |
@@ -75,7 +91,7 @@ for (const { id, icon } of snapshot.harnesses) {
 }
 ```
 
-The package includes Codex light and dark artwork and shared artwork for Claude Code, Gemini CLI, Ollama and LM Studio. Other IDs, including custom and SPI-contributed tools, receive a generic glyph. A missing or damaged image falls back to that glyph if available. Images load from the installed package without network requests or extra probes. No image bytes are written to model caches, registries or event logs.
+The package includes Codex light and dark artwork and shared artwork for Claude Code, Gemini CLI, Ollama and LM Studio. Anthropic and OpenAI Codex reuse the corresponding harness art. OpenCode, MLX, oMLX, Pair and Strata have packaged monograms. Unrecognized IDs receive a generic glyph. A missing or damaged image falls back to that glyph if available. Images load from the installed package without network requests or extra probes. No image bytes are written to model caches, registries or event logs.
 
 The marks identify their respective products and remain the property of their owners. `catalog/icons/manifest.json` records the sources and hashes of the originals and bundled PNGs.
 
@@ -90,7 +106,7 @@ const initial = await listModels({ mode: 'cache-only' });
 const selected = await listModels({ harnessIds: ['codex'] });
 ```
 
-For a picker, render installation evidence and cached choices immediately. On selection, call the default `auto` mode for that harness. Offer `refresh` after login or a provider change. Use the tuple of harness ID, provider and model ID as the route key. Read effort from the selected row each time it changes. Clear the old value if the next row does not support it. Only preselect a reported default. Leave an unreported effort unset. A local inventory may include embedding models. Check the reported `type` before displaying a chat option.
+For a picker, render installation evidence and cached choices immediately. On selection, call the default `auto` mode for that harness. Offer `refresh` after login or a provider change. Use the tuple of harness ID, provider and model ID as the route key. Read effort from the selected row each time it changes. Clear the old value if the next row does not support it. Only preselect a reported default. Leave an unreported effort unset. A local inventory may include embedding models. Check `capabilities.kind` before displaying a chat option.
 
 ## Harness SPI
 
@@ -126,7 +142,7 @@ Each `effort` has `status` (`reported`, `unsupported` or `unreported`), `values[
 | Gemini CLI and Kiro CLI | JSON lists. No effort values are synthesized. |
 | OpenCode | Standalone plugin inventory first. Only an explicit empty inventory permits user configuration. Otherwise isolate the config directory. Keep enabled provider/model pairs, separate variants and recognize only explicit effort labels. A plain model list can supply routes without effort data. |
 | Pi | Extension-free, tool-free, session-free RPC model inventory. The installed Pi AI helper computes supported thinking levels for each runtime row. Missing helpers leave choices unknown. The text list is a fallback. |
-| Ollama and LM Studio | Local sources are distinct from harness routes. Ollama uses the running loopback tags endpoint. LM Studio lists disk models only after its daemon reports running. Neither engine is started by discovery. |
+| Ollama and LM Studio | Local sources are distinct from harness routes. Ollama reads running loopback tags and requests metadata from `/api/show` for up to 32 tags, four at a time within the shared deadline. Tags remain visible if metadata is unavailable. LM Studio lists disk models only after its daemon reports running. Neither engine is started by discovery. |
 
 Model probes run only on request. Each child has a five-second limit and a combined four MiB output budget. Each source has an eight-second budget across retries. Ollama has a 1.5-second limit. No user message, model load, install or login command is sent. Native tools may consult their own services. The plugin stores only normalized results, never raw CLI output, provider settings, tokens or stderr.
 

@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { handleJsonRpcMessage } from '../lib/mcp.mjs';
 import { listModels, InvalidModelRequest } from '../lib/models/index.mjs';
+import { localCapabilities, validCapabilities } from '../lib/models/capabilities.mjs';
 import { normalize } from '../lib/models/normalize.mjs';
 import { execute } from '../lib/models/transport.mjs';
 import { registerHarnessDiscoveryProvider } from '../lib/spi.mjs';
@@ -264,13 +265,28 @@ test('invalid filters cannot accidentally probe everything and passive scans do 
   assert.equal(fs.existsSync(path.join(root, 'calls')), false);
 });
 
-test('Ollama is fixed to local tags, with no redirects, model loads or CLI execution', async t => {
+test('Ollama is fixed to local tags and metadata, with no redirects, model loads or CLI execution', async t => {
   const http = (await import('node:http')).default;
   const { env } = sandbox(t);
   executable(path.join(env.PATH, 'ollama'), 'process.exit(42)');
   let status = 200;
   let body = JSON.stringify({ models: [{ model: 'q:small', details: secret }] });
   const server = http.createServer((req, res) => {
+    if (req.url === '/api/show') {
+      assert.equal(req.method,'POST');
+      assert.equal(req.headers.authorization,undefined);
+      let input = '';
+      req.on('data', chunk => { input += chunk; });
+      req.on('end', () => {
+        const {model} = JSON.parse(input);
+        if (model === 'broken') return res.end('{');
+        if (model === 'unsupported') { res.writeHead(404); return res.end(); }
+        if (model === 'empty') return res.end('{}');
+        return res.end(JSON.stringify({capabilities:['completion','tools'], template:secret,
+          model_info:{'general.architecture':'local','local.context_length':8192}}));
+      });
+      return;
+    }
     assert.equal(req.url, '/api/tags');
     assert.equal(req.method, 'GET');
     assert.equal(req.headers.authorization, undefined);
@@ -281,16 +297,20 @@ test('Ollama is fixed to local tags, with no redirects, model loads or CLI execu
   t.after(() => server.close());
   const address = server.address();
   assert.ok(address && typeof address === 'object');
-  const get = http.get;
-  t.mock.method(http, 'get', (/** @type {string} */ url, /** @type {import('node:http').RequestOptions} */ options,
+  const request = http.request;
+  t.mock.method(http, 'request', (/** @type {string} */ url, /** @type {import('node:http').RequestOptions} */ options,
     /** @type {(response: import('node:http').IncomingMessage) => void} */ callback) => {
-    assert.equal(url, 'http://127.0.0.1:11434/api/tags');
-    return get('http://127.0.0.1:' + address.port + '/api/tags', options, callback);
+    assert.match(url, /^http:\/\/127\.0\.0\.1:11434\/api\/(tags|show)$/);
+    return request('http://127.0.0.1:' + address.port + new URL(url).pathname, options, callback);
   });
   const query = async () => (await listModels({ harnessIds: ['ollama'], mode: 'refresh' }, { env })).harnesses[0];
   const item = await query();
   assert.equal(item?.models[0]?.id, 'q:small');
   assert.equal(item?.scope, 'local');
+  assert.deepEqual(item?.models[0]?.capabilities,{kind:'chat',tools:true,vision:false,contextWindow:8192});
+  assert(!JSON.stringify(item).includes(secret));
+  body = JSON.stringify({models:['broken','unsupported','empty'].map(model => ({model}))});
+  assert.deepEqual((await query())?.models.map(m => m.capabilities.kind),['unknown','unknown','unknown']);
   status = 302;
   assert.equal((await query())?.reason, 'offline');
   status = 200;
@@ -364,4 +384,45 @@ test('failed preflights never trigger additional commands or reveal diagnostics'
   executable(path.join(env.PATH, 'pi'), fake + 'send({type:"response",id:"hd",command:"get_available_models",success:true,data:{models:[null]}})');
   const pi = await listModels({ harnessIds: ['pi'] }, { env });
   assert.equal(pi.harnesses[0]?.reason, 'invalid-response');
+});
+
+test('capabilities preserve source evidence without guessing from model names or leaking metadata', () => {
+  const cases = /** @type {const} */ ([
+    ['codex.debug.models', [{slug:'alpha',visibility:'list',context_window:128000,input_modalities:['text','image']}],
+      {kind:'chat',contextWindow:128000,vision:true,tools:null}],
+    ['pi.get_available_models',{type:'response',id:'hd',command:'get_available_models',success:true,
+      data:{models:[{id:'alpha',provider:'one',type:'chat',contextWindow:65536,input:['text'],supportsTools:true}]}},
+      {kind:'chat',contextWindow:65536,vision:false,tools:true}],
+    ['pi.get_available_models',{type:'response',id:'hd',command:'get_available_models',success:true,
+      data:{models:[{id:'alpha',provider:'one',api:'anthropic-messages',input:['text']}]}},
+      {kind:'chat',contextWindow:null,vision:false,tools:null}],
+    ['lms.ls',[{modelKey:'alpha',type:'embedding',maxContextLength:2048,vision:false,trainedForToolUse:false}],
+      {kind:'embedding',contextWindow:2048,vision:false,tools:false}],
+    ['lms.ls',[{modelKey:'alpha',type:'llm',capabilities:{imageInput:true,toolcall:true}}],
+      {kind:'chat',contextWindow:null,vision:true,tools:true}],
+    ['gemini.list-models',[{id:'alpha',type:'embeddings',inputTokenLimit:4096}],
+      {kind:'embedding',contextWindow:4096,vision:null,tools:null}],
+    ['ollama.tags',[{name:'chat',contextWindow:-3,vision:secret,capabilities:{tools:secret,input:[null]}}],
+      {kind:'unknown',contextWindow:null,vision:null,tools:null}],
+    ['kiro.list-models',['auto'],{kind:'chat',contextWindow:null,vision:null,tools:null}],
+  ]);
+  for (const [source, rows, expected] of cases) {
+    const result = normalize(source,{ok:true,value:JSON.stringify(rows)});
+    assert.deepEqual(result.models[0]?.capabilities,expected);
+    assert(!JSON.stringify(result).includes(secret));
+  }
+});
+
+test('local metadata distinguishes non-chat tasks and rejects invalid cached capabilities', () => {
+  for (const kind of ['embedding','decision','unknown']) {
+    const result = localCapabilities({capabilities:[kind,'vision']});
+    assert.equal(result?.kind,kind);
+    assert(validCapabilities(result));
+    for (const corrupt of [{tools:1},{vision:'false'},{kind:'invalid'},{contextWindow:0},{extra:secret}]) {
+      assert(!validCapabilities({...result,...corrupt}));
+    }
+  }
+  for (const capabilities of [[],[1],null]) assert.equal(localCapabilities({capabilities}),null);
+  const rows = [{enabled:true,modelID:'x',providerID:'one',capabilities:{tools:true,output:['text']}}];
+  assert.equal(normalize('opencode.model.list',{ok:true,value:JSON.stringify({data:rows})}).models[0]?.capabilities.kind,'chat');
 });

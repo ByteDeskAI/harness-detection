@@ -4,9 +4,9 @@
     "command": "(\nset -e\nbaseline=$(mktemp -d)\ngit archive a9d8184 | tar -x -C \"$baseline\"\nclient=\"$PWD/tools/benchmark-models.mts\"\n(cd \"$baseline\" && node \"$client\" --legacy)\nrm -r \"$baseline\"\nnode \"$client\"\n)"
   },
   "node scripts/harness-detection.mjs models --mode cache-only --icons dark": {
-    "harnessPrompt": "Show cached model choices with dark-theme harness icons, without starting any model probes.",
+    "harnessPrompt": "Show cached model choices across providers with reasoning settings and dark icons. Skip probes.",
     "command": "node scripts/harness-detection.mjs models --mode cache-only --icons dark",
-    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"view\":\"picker\",\"mode\":\"cache-only\",\"icons\":\"dark\"}}"
+    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"view\":\"picker\",\"mode\":\"cache-only\",\"icons\":\"dark\",\"cached_icon_uris\":[],\"include_effort\":true}}"
   },
   "hd_list_models": {
     "harnessPrompt": "Show installed tools and cached model choices without starting a probe.",

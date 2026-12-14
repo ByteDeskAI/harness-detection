@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (2026-12-14)
+
+- Group models by provider and show capabilities, themed provider icons and optional reasoning controls in one picker request.
+
 ## 0.6.0 (2026-12-14)
 
 - Open model pickers from cached MCP summaries or compact routes, refresh one selection in the background and fetch icons separately by digest.

@@ -5,7 +5,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { handleJsonRpcMessage } from '../lib/mcp.mjs';
 import { modelTool } from '../lib/models/tool.mjs';
-import { listModels } from '../lib/models/index.mjs';
+import { resourceIcon } from '../lib/models/icons.mjs';
+import { listModels, verifyGeneration } from '../lib/models/index.mjs';
 import { executable, sandbox } from './sandbox.mjs';
 
 const ids = ['codex'];
@@ -84,7 +85,10 @@ test('invalid views and contradictory refresh options fail without probing', asy
   const { root, env } = sandbox(t);
   executable(path.join(env.PATH,'codex'),fixture);
   const background = { view:'summary', background_refresh:true, mode:'auto' };
-  for (const args of [{view:null}, {view:'unknown'}, {background_refresh:'true'}, background,
+  for (const args of [{include_effort:true},{view:'picker',include_effort:'yes'},
+    {view:'picker',cached_icon_uris:[]},{icons:'dark',cached_icon_uris:[]},
+    ...[null,{},[1],['../icon'],Array(129).fill('x')].map(cached_icon_uris => ({view:'picker',icons:'dark',cached_icon_uris})),
+    {view:null}, {view:'unknown'}, {background_refresh:'true'}, background,
     { ...background, harness_ids:['codex','pi'] }, { ...background, harness_ids:ids, view:'full' },
     ...['refresh','cache-only'].map(mode => ({ ...background, harness_ids:ids, mode }))]) {
     const response = await handleJsonRpcMessage({ method:'tools/call',
@@ -111,4 +115,77 @@ test('a background miss fills the cache without another probing request', async 
     }
   }
   assert.fail('background probe did not populate the cache');
+});
+
+test('one picker call supplies provider groups, capabilities, effort and only missing PNGs', async t => {
+  const { env, root } = sandbox(t);
+  executable(path.join(env.PATH, 'codex'), fixture);
+  executable(path.join(env.PATH, 'opencode'), `
+    if (process.argv[2] === 'plugin') console.log('No plugins found');
+    else console.log(JSON.stringify({data:['openai-codex','anthropic','mlx','omlx','pair','strata','opencode','ollama']
+      .map(providerID => ({providerID,enabled:true,modelID:'same',type:'chat',limit:{context:4096},
+        capabilities:{tools:false,input:['text','image']},variants:[{id:'high'},{id:'custom'}]}))}));`);
+  const args = /** @type {const} */ ({ view:'picker', icons:'dark', mode:'refresh', include_effort:true,
+    cached_icon_uris:[], harness_ids:['codex','opencode'] });
+  const first = (await modelTool(args,env)).structuredContent;
+  assert('view' in first && first.view === 'picker' && first.images);
+  const row = first.harnesses.find(h => h.id === 'opencode');
+  assert.ok(row);
+  assert.equal(row.providers.length,8);
+  assert.equal(row.providers[0]?.name,'OpenAI Codex');
+  assert.equal(row.providers[0]?.iconUri,first.harnesses.find(h => h.id === 'codex')?.iconUri);
+  assert.equal(first.harnesses.find(h => h.id === 'codex')?.providers[2]?.name,'Codex');
+  assert.equal(new Set(row.providers.map(p => p.iconUri)).size,8);
+  assert.equal(new Set(row.models.map(m => m.routeId)).size,8);
+  assert.deepEqual(row.models[0]?.capabilities,{kind:'chat',tools:false,vision:true,contextWindow:4096});
+  assert.deepEqual(row.models[0]?.effort?.values,['high']);
+  assert.deepEqual(row.models[0]?.variants,['high','custom']);
+  const cached_icon_uris = Object.keys(first.images);
+  assert.equal(cached_icon_uris.length,9);
+  for (const [uri, icon] of Object.entries(first.images)) {
+    assert.equal(uri,'harness-detection://icons/'+icon.sha256);
+    assert.equal(icon.base64,resourceIcon(uri)?.base64);
+  }
+  const warm = /** @type {const} */ ({ ...args, mode:'cache-only', cached_icon_uris });
+  const next = await modelTool(warm,env);
+  const snapshot = next.structuredContent;
+  assert('view' in snapshot && snapshot.view === 'picker');
+  assert.deepEqual(snapshot.images,{});
+  assert.deepEqual(snapshot.harnesses.find(h => h.id === row.id)?.models,row.models);
+  assert.doesNotMatch(JSON.stringify(next),/base64/);
+  const light = (await modelTool({...warm,icons:'light'},env)).structuredContent;
+  assert('view' in light && light.images);
+  assert.equal(Object.keys(light.images).length,1);
+  const summary = (await modelTool({view:'summary',icons:'dark',harness_ids:ids,cached_icon_uris:[]},env)).structuredContent;
+  assert('view' in summary && summary.images && Object.keys(summary.images).length === 1);
+  assert.equal(fs.readFileSync(path.join(root,'calls'),'utf8'),'codex\n');
+});
+
+test('generation requires a fresh matched chat route and a matching host receipt', async t => {
+  const { env } = sandbox(t);
+  executable(path.join(env.PATH,'codex'),fixture);
+  const data = (await modelTool({view:'picker',mode:'refresh',harness_ids:ids},env)).structuredContent;
+  assert('view' in data && data.view === 'picker');
+  const harness = data.harnesses[0];
+  const model = harness?.models[0];
+  assert(harness && model);
+  const {routeId} = model;
+  for (const outcome of /** @type {const} */ (['generated','denied','inconclusive'])) {
+    const result = await verifyGeneration({ harness, routeId, generate: async (id, route) => {
+      assert.equal(id,'codex');
+      assert.equal(route.provider,'one');
+      return { routeId, outcome };
+    }});
+    assert.equal(result.availability, outcome === 'generated' ? 'verified' : outcome === 'denied' ? 'unavailable' : 'unknown');
+  }
+  const mismatch = await verifyGeneration({ harness, routeId, generate:async () => ({routeId:'other',outcome:'generated'}) });
+  assert.equal(mismatch.availability,'unknown');
+  let calls = 0;
+  const generate = async () => { calls++; throw new Error('provider failure'); };
+  for (const candidate of /** @type {const} */ ([harness,{...harness,models:[]},{...harness,status:'signed-out'},
+    {...harness,freshness:'none'},{...harness,freshness:'stale'},
+    {...harness,models:[{...model,capabilities:{...model.capabilities,kind:'embedding'}}]}])) {
+    assert.deepEqual(await verifyGeneration({harness:candidate,routeId,generate}),{routeId,availability:'unknown'});
+  }
+  assert.equal(calls,1);
 });

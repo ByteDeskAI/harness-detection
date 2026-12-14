@@ -38,7 +38,7 @@ Any plugin, CLI, or script on the machine can read live harness intelligence wit
 
 ## Model discovery
 
-Use [model discovery](docs/reference/models.md) for a picker. For MCP, start with `{"view":"picker","mode":"cache-only"}` and refresh just the selected harness. The Node API `listModels()`, CLI `models`, MCP tool `hd_list_models` and SPI feature `list-models` share a versioned result with provider routes and per-model effort choices. Request [offline PNG icons](docs/reference/models.md#harness-icons) with `--icons dark` or `--icons light`.
+Use [model discovery](docs/reference/models.md) for a picker. For all providers, start with `{"view":"picker","mode":"auto","include_effort":true}`. [Batch missing icons](docs/reference/models.md#provider-picker-and-image-cache) and filter by model capabilities. The Node API `listModels()`, CLI `models`, MCP tool `hd_list_models` and SPI feature `list-models` share a versioned result with provider routes and per-model effort choices. Request [offline PNG icons](docs/reference/models.md#harness-icons) with `--icons dark` or `--icons light`.
 
 ## Harness SPI v0.2 Provider & Extension Consumer
 

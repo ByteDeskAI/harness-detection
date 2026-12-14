@@ -53,5 +53,40 @@
     "file": "generic.png",
     "sha256": "7eb086d554aa0035361ba53b2293fa68ef00b62baa705d4eafd9b007e311ff02",
     "source": "Harness Detection terminal glyph"
+  },
+  {
+    "id": "opencode",
+    "theme": "any",
+    "file": "opencode.png",
+    "sha256": "d11014d350a2ea8bde6bb766bb0e1c792c2d669d38c40969784d4cb49cc888fc",
+    "source": "Harness Detection monogram OC"
+  },
+  {
+    "id": "mlx",
+    "theme": "any",
+    "file": "mlx.png",
+    "sha256": "6da1e0a7985c5ac6f03f4b8757dc2baadd459468db2c53ba76c5f2e1adba015c",
+    "source": "Harness Detection monogram M"
+  },
+  {
+    "id": "omlx",
+    "theme": "any",
+    "file": "omlx.png",
+    "sha256": "3dd01ed048337c757aad79f56c27673c9f43080968ed044dab5804287fd22e46",
+    "source": "Harness Detection monogram oM"
+  },
+  {
+    "id": "pair",
+    "theme": "any",
+    "file": "pair.png",
+    "sha256": "dd47835eca45ed9624d94cfb84a7c7b3f197f0c9395aa7d2e630bc32c58ecb17",
+    "source": "Harness Detection monogram P"
+  },
+  {
+    "id": "strata",
+    "theme": "any",
+    "file": "strata.png",
+    "sha256": "69dc2d94f7f753964b798db85980c36fec69dd6e562f3f4233c515cd53d3a65e",
+    "source": "Harness Detection monogram S"
   }
 ]
