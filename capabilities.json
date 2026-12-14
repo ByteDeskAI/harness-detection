@@ -1,7 +1,7 @@
 {
   "spiVersion": "0.2",
   "plugin": "harness-detection",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "provides": [
     {
       "contract": "harness-discovery@1",
@@ -17,9 +17,13 @@
         "watch-events",
         "echo-suppression",
         "scan",
-        "discover-unknown"
+        "discover-unknown",
+        "list-models"
       ],
-      "transports": ["state", "exec"]
+      "transports": [
+        "state",
+        "exec"
+      ]
     }
   ],
   "consumes": [
@@ -28,7 +32,9 @@
       "contractRange": "^1.0.0",
       "cardinality": "collection",
       "required": false,
-      "requiredFeatures": ["list-definitions"],
+      "requiredFeatures": [
+        "list-definitions"
+      ],
       "fallback": "bundled-3-layer-catalog"
     }
   ],

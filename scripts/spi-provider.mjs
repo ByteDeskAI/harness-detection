@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Harness SPI v0.2 exec wire handler for harness-detection implementing harness-discovery@1.
 import fs from 'node:fs';
+import { modelOperation } from '../lib/models/operation.mjs';
+import { InvalidModelRequest, listModels } from '../lib/models/index.mjs';
 import { discoverUnknownHarnesses } from '../lib/discover.mjs';
 import { readJsonSafe, registryPath } from '../lib/paths.mjs';
 import { getHarnessDetail, scanSystem, scanWorkspace } from '../lib/scanner.mjs';
@@ -21,13 +23,14 @@ function loadOrScanRegistry(env) {
   return scanned.registry;
 }
 
-function main() {
+async function main() {
   const raw = fs.readFileSync(0, 'utf8').trim();
   let req;
   try {
     req = JSON.parse(raw || '{}');
-  } catch (err) {
-    writeResp({ id: 'req', ok: false, error: { code: 'INVALID_REQUEST', message: err.message, retryable: false } });
+    if (!req || typeof req !== 'object' || Array.isArray(req)) throw new TypeError();
+  } catch {
+    writeResp({ id: 'req', ok: false, error: { code: 'INVALID_REQUEST', message: 'Expected a JSON object.', retryable: false } });
     return;
   }
 
@@ -39,6 +42,12 @@ function main() {
   try {
     if (op === 'spi.ping') {
       writeResp({ id: reqId, ok: true, result: { pong: true } });
+      return;
+    }
+
+    if (op === modelOperation.op) {
+      const result = await listModels(req.params, { env });
+      writeResp({ id: reqId, ok: true, result });
       return;
     }
 
@@ -135,6 +144,10 @@ function main() {
       error: { code: 'UNSUPPORTED_OP', message: `Unsupported op "${op}"`, retryable: false },
     });
   } catch (err) {
+    if (err instanceof InvalidModelRequest) {
+      writeResp({ id: reqId, ok: false, error: { code: 'INVALID_PARAMS', message: err.message, retryable: false } });
+      return;
+    }
     writeResp({
       id: reqId,
       ok: false,
@@ -143,4 +156,4 @@ function main() {
   }
 }
 
-main();
+await main();

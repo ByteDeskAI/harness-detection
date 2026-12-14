@@ -1,6 +1,6 @@
 {
   "name": "harness-detection",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Real-time coding-agent harness discovery, self-evolving 16-harness catalog, live file watchers, atomic ~/.config/harness-detection/ registry, subscriber push triggers, and interactive fleet adoption wizard.",
@@ -22,6 +22,11 @@
     "setup:github": "node site/scripts/setup-github-deploy.mjs --site-dir site",
     "site:dev": "npm --prefix site run dev",
     "site:build": "npm --prefix site run build",
-    "site:test": "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run build"
+    "site:test": "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run build",
+    "typecheck": "site/node_modules/.bin/tsc -p tsconfig.models.json && site/node_modules/.bin/tsc --noEmit --module NodeNext --strict --exactOptionalPropertyTypes --noUncheckedIndexedAccess --noImplicitOverride --typeRoots site/node_modules/@types --types node lib/models/index.d.mts",
+    "test:coverage": "c8 --all --include \"lib/**/*.mjs\" --include \"scripts/**/*.mjs\" --include \"scripts/**/*.mts\" --extension .mjs --extension .mts --reporter=text --reporter=json-summary --reporter=json node --test test/*.test.mjs && node tools/check-coverage.mts"
+  },
+  "devDependencies": {
+    "c8": "12.0.0"
   }
 }

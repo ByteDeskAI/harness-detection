@@ -6,8 +6,8 @@ status: stable
 tags: [quickstart, install, claude, codex, antigravity]
 generated:
   by: harness-detection/0.1.0
-  at: "2026-12-13T22:08:00Z"
-stale_after: "2027-06-13T22:08:00Z"
+  at: "2026-12-14T07:35:00Z"
+stale_after: "2027-06-14T07:35:00Z"
 ---
 
 # Installation & Quickstart
@@ -62,4 +62,4 @@ node scripts/harness-detection.mjs audit-repos --root ~/GitHub/helms-ai
 
 - Read [Harness Detection Overview](overview.md) for the 16-harness catalog and security model.
 - Configure watchers, subscribers, and prompt-driven discovery in [Watchers, Subscribers & Self-Evolving Discovery](../workflows/watchers-and-discovery.md).
-- Inspect all 11 MCP tools and file schemas in [Registry Contract, CLI & MCP Reference](../reference/registry-and-cli.md).
+- Inspect all 12 MCP tools and file schemas in [Registry Contract, CLI & MCP Reference](../reference/registry-and-cli.md).

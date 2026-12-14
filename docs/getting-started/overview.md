@@ -6,8 +6,8 @@ status: stable
 tags: [overview, architecture, registry, watchers, harnesses]
 generated:
   by: harness-detection/0.2.0
-  at: "2026-12-13T21:15:22Z"
-stale_after: "2027-06-13T21:15:22Z"
+  at: "2026-12-14T07:35:00Z"
+stale_after: "2027-06-14T07:35:00Z"
 ---
 
 # Harness Detection Overview
@@ -22,21 +22,27 @@ Out of the box, Harness Detection probes and tracks capabilities for **16 coding
 - **AI IDEs & extensions:** Cursor (`cursor`), GitHub Copilot (`copilot`), Windsurf (`windsurf`), Cline (`cline`), Roo Code (`roo-code`), Continue (`continue`), Kiro / Amazon Q (`kiro`), Zed AI (`zed`)
 - **Agent CLIs:** OpenCode (`opencode`), Aider (`aider`), Goose (`goose`), Sourcegraph Amp (`amp`)
 
-The catalog is **self-evolving across 3 layers** (`bundled < catalog-cache.json < custom-harnesses/*.json`), backed by heuristic unknown-harness scanning (`hd_discover_unknown`), prompt-driven registration (`hd_register_harness`), and remote catalog sync (`hd_catalog_update`).
+The catalog merges definitions in order of precedence (`bundled < catalog-cache.json < static SPI contributions < custom-harnesses/*.json`), backed by heuristic unknown-harness scanning (`hd_discover_unknown`), prompt-driven registration (`hd_register_harness`), and remote catalog sync (`hd_catalog_update`).
+
+## Model selection
+
+Use [model discovery](../reference/models.md) for fresh installation evidence, model routes and per-model reasoning choices. Registry and watcher scans do not start model probes.
 
 ## Privacy & Security Boundary
 
 `~/.config/harness-detection/` is created with owner-only `0700`/`0600` permissions and **never** reads or persists API keys, OAuth tokens, cookies, `.env` files, or MCP `env` secret values. Only structural paths, binary versions, SHA-256 hashes of instruction/policy files, plugin names, and MCP server names are recorded.
 
-## Zero-Coupling Harness SPI v0.1 Integration
+## Harness SPI v0.2 integration
 
 Harness Detection is the inaugural reference provider for the open **[Harness SPI](https://harness-spi.helms.ai)** standard:
 
 - **Provides `harness-discovery@1` (`hybrid`: `state` + `exec`):** Registers an atomic `0600` provider descriptor in `~/.config/harness-spi/contracts/harness-discovery@1/providers/harness-detection.json` with sub-millisecond `state` reads and `scripts/spi-provider.mjs` `exec` fallback.
-- **Consumes `harness-catalog@1` (`collection`):** Automatically merges external harness definitions dropped into `~/.config/harness-spi/contracts/harness-catalog@1/providers/*.json` alongside its 3-layer catalog.
+- **Consumes `harness-catalog@1` (`collection`):** Automatically merges external harness definitions dropped into `~/.config/harness-spi/contracts/harness-catalog@1/providers/*.json` alongside the bundled, remote and custom definitions.
 - **Contract-Scoped CloudEvents:** Dispatches typed `instruction.changed`, `policy.changed`, `harness.installed`, and `harness.removed` events to `~/.config/harness-spi/contracts/harness-discovery@1/subscriptions/` while honoring contract-scoped `suppressions/`.
 
 ## Contributor checks
+
+The plugin coverage suite includes runtime libraries and shipped scripts. CI requires more than 95% each for lines, statements, functions and branches using raw counts. The model API and tests use the site’s TypeScript tooling.
 
 Run `npm run hooks:install` from the repository root to enable the tracked hooks. When you stage version or adoption files, `node scripts/check-lifecycle.mts` checks the Git index for consistent versions and valid Plugin Forge metadata before the existing documentation checks run.
 

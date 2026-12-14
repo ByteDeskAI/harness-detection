@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: Registry Contract, CLI & MCP Reference
-description: Authoritative specification of the ~/.config/harness-detection/ disk contract, all 11 hd_* stdio MCP tools, 2 MCP resources, CLI subcommands, and environment variables.
+description: Authoritative specification of the ~/.config/harness-detection/ disk contract, all 12 hd_* stdio MCP tools, 2 MCP resources, CLI subcommands, and environment variables.
 status: stable
 tags: [reference, schema, cli, mcp, registry, env]
 generated:
   by: harness-detection/0.3.0
-  at: "2026-12-12T23:15:00Z"
-stale_after: "2027-06-12T23:15:00Z"
+  at: "2026-12-14T07:35:00Z"
+stale_after: "2027-06-14T07:35:00Z"
 ---
 
 # Registry Contract, CLI & MCP Reference
@@ -21,17 +21,19 @@ All directories use `0700` and files use `0600` permissions; JSON files are writ
 | `registry.json` | Top-level snapshot (`schemaVersion: 1`, `updatedAt`, `platform`, `watcher`, `detectedIds[]`, `harnesses{}`, `unknownCandidates[]`) |
 | `harnesses/<id>.json` | Full per-harness probe: `binaries[]`, `apps[]`, `paths{}` (`exists`, `sizeBytes`, `mtimeMs`, `sha256`), `capabilities{}`, `installedPlugins[]`, `configuredMcpServers[]` (names only — zero secrets) |
 | `workspaces/index.json` & `workspaces/<sha12>.json` | Registered repositories and their repo-level harness markers and rule/policy file hashes |
+| `models-v1/<hash>.json` | Private, expiring, normalized results shared by explicit [model requests](models.md) |
 | `events.jsonl` | Bounded rotating NDJSON event log (`harness_installed`, `harness_removed`, `instruction_file_changed`, `policy_file_changed`, `plugin_changed`, `mcp_config_changed`, `workspace_changed`, `catalog_updated`) |
 | `subscribers/<id>.json` | Declarative push subscribers (`command`, `args`, `events[]`, `harnesses[]`, `scopes[]`, `debounceMs`, `cooldownMs`) |
 | `custom-harnesses/<id>.json` | Local/prompt-added harness descriptors validated against `catalog/schema.json` |
 | `catalog-cache.json` | Remote-synced upstream catalog overlay |
 | `watcher.json` & `config.json` | Watcher PID/heartbeat/watched paths and user configuration |
 
-## 11 Stdio MCP Tools (`hd_*`) & CLI Equivalents
+## 12 Stdio MCP Tools (`hd_*`) & CLI Equivalents
 
 | MCP Tool | CLI Command | Purpose |
 | :--- | :--- | :--- |
 | `hd_status` | `status` | Live watcher state, catalog layers, detected harness IDs, and subscriber count |
+| `hd_list_models` | `models [--harnesses a,b] [--mode auto\|cache-only\|refresh]` | Read [models and per-model effort](models.md) with fresh installation evidence |
 | `hd_scan` | `scan [--harnesses a,b] [--no-unknown]` | Probe harnesses, refresh `registry.json` & `harnesses/*.json`, emit change events |
 | `hd_get_harness` | `get <id> [--rescan]` | Read detailed paths, versions, plugins, MCP server names, and capabilities for one harness |
 | `hd_scan_workspace` | `workspace [<dir>] [--emit-events]` | Scan and register repo-level harness markers into `workspaces/<hash>.json` |
@@ -46,7 +48,7 @@ All directories use `0700` and files use `0600` permissions; JSON files are writ
 ### MCP Resources (2)
 
 - `harness-detection://registry` — Live `registry.json` snapshot (`application/json`)
-- `harness-detection://catalog` — Merged 3-layer harness catalog (`application/json`)
+- `harness-detection://catalog` — Merged catalog including static SPI contributions (`application/json`)
 
 ## Environment Variables
 

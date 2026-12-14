@@ -6,8 +6,8 @@ status: stable
 tags: [watchers, subscribers, discovery, catalog, fleet-adoption]
 generated:
   by: harness-detection/0.3.0
-  at: "2026-12-13T22:08:00Z"
-stale_after: "2027-06-13T22:08:00Z"
+  at: "2026-12-14T07:35:00Z"
+stale_after: "2027-06-14T07:35:00Z"
 ---
 
 # Watchers, Subscribers & Self-Evolving Discovery
@@ -55,4 +55,4 @@ The `harness-adopt` skill runs `hd_audit_repos` across installed plugin folders 
 ## Related Documentation
 
 - Review the overall architecture in [Harness Detection Overview](../getting-started/overview.md) and [Installation & Quickstart](../getting-started/installation.md).
-- Inspect all JSON files, 11 MCP tools, and CLI flags in [Registry Contract, CLI & MCP Reference](../reference/registry-and-cli.md).
+- Inspect all JSON files, 12 MCP tools, and CLI flags in [Registry Contract, CLI & MCP Reference](../reference/registry-and-cli.md).

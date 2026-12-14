@@ -28,9 +28,16 @@ All code written across every repository and language (TypeScript, Python, Go, R
 - Structure all frontend/UI code into **Atoms** (token-driven primitives: buttons, badges, inputs, icons) -> **Molecules** (composed groups: form fields, search bars, metric cards) -> **Organisms** (domain sections: navbars, comparison grids, editors) -> **Templates** (page layout wireframes) -> **Pages** (route-bound views with state/data).
 - Reuse shared design tokens and component primitives (`@helms-ai/tokens`, `@helms-ai/ui` where applicable) rather than duplicating ad-hoc styles or monolithic page components.
 
+# Test Coverage
+
+- In every repository that uses automated tests, all development must maintain **more than 95% coverage separately for lines, statements, functions and branches** across production code. Exactly 95% fails. Preserve stricter existing requirements.
+- Run the full regression suite with coverage before declaring work complete. Enforce each threshold in CI and report all four results. Compare covered and total counts before rounding. If the tool only accepts inclusive whole percentages, use a minimum of 96%.
+- Include unexecuted production files. Add meaningful assertions for normal behavior, edge cases and failures. Do not shrink the measured scope, skip tests or suppress coverage to pass.
+- If a metric is unavailable, add suitable measurement or report the gap explicitly. Never count an unmeasured metric as passing.
+
 # Git Worktrees & Post-Merge Cleanup
 
-All repositories and agents MUST follow this worktree convention and cleanup lifecycle:
+Apply this rule only in projects that explicitly enable Rulebook in their own `.rules/config.json` with `initialized: true`. Skip projects with `enabled: false` or `.rulebookignore`. Leave other repositories and their worktrees untouched.
 
 - **Canonical path:** Create every git worktree at `~/.worktrees/<repo-name>/<task-or-issue-number>-<task-description>` (kebab-case, e.g., `~/.worktrees/rulebook/42-add-worktree-rule`). Never create ad-hoc worktrees inside the repository or sibling workspace directories.
 - **Mandatory post-merge cleanup:** Every agent MUST clean up its worktree (`git worktree remove <path>`, `git worktree prune`, and remove the merged local branch) after the branch/PR is merged.

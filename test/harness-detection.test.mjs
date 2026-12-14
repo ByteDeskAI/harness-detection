@@ -479,7 +479,7 @@ test('fleet auditor flags hardcoded probes and direct registry coupling, detects
   }
 });
 
-test('MCP JSON-RPC handler serves 11 hd_* tools, 2 resources, and live hd_status', async () => {
+test('MCP JSON-RPC handler serves 12 hd_* tools, 2 resources, and live hd_status', async () => {
   const tmp = makeTmpDir('hd-mcp-');
   try {
     const env = makeSandboxEnv(tmp);
@@ -487,7 +487,7 @@ test('MCP JSON-RPC handler serves 11 hd_* tools, 2 resources, and live hd_status
     assert.equal(initRes.result.serverInfo.name, 'harness-detection');
 
     const listRes = await handleJsonRpcMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { env });
-    assert.equal(listRes.result.tools.length, 11);
+    assert.equal(listRes.result.tools.length, 12);
 
     const resList = await handleJsonRpcMessage({ jsonrpc: '2.0', id: 3, method: 'resources/list' }, { env });
     assert.equal(resList.result.resources.length, 2);

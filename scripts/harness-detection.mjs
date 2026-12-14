@@ -9,6 +9,8 @@ import {
 } from '../lib/catalog.mjs';
 import { discoverUnknownHarnesses } from '../lib/discover.mjs';
 import { readEvents } from '../lib/events.mjs';
+import { listModels } from '../lib/models/index.mjs';
+import { fromCli, modelOperation } from '../lib/models/operation.mjs';
 import { serveMcp } from '../lib/mcp.mjs';
 import {
   PLUGIN_ROOT,
@@ -92,6 +94,7 @@ function usage() {
       'Usage:',
       '  harness-detection mcp',
       '  harness-detection status',
+      '  harness-detection ' + modelOperation.usage,
       '  harness-detection scan [--harnesses a,b] [--no-unknown] [--no-events]',
       '  harness-detection get <id> [--rescan]',
       '  harness-detection workspace [<dir>] [--emit-events]',
@@ -101,6 +104,9 @@ function usage() {
       '  harness-detection discover [--repo <dir>]',
       '  harness-detection catalog list|update|register|remove ...',
       '  harness-detection audit-repos [--root <dir>...] [--no-installed]',
+      '',
+      'Model discovery modes (default auto)',
+      ...modelOperation.help,
       '',
     ].join('\n'),
   );
@@ -118,10 +124,19 @@ async function main() {
     return;
   }
 
+  if (cmd === modelOperation.command) {
+    if (rest.length === 1 && (rest[0] === '--help' || rest[0] === '-h')) {
+      usage();
+      return;
+    }
+    out(await listModels(fromCli(rest)));
+    return;
+  }
+
   const { positionals, flags } = parseFlags(rest);
 
   if (cmd === 'status') {
-    const reg = readJsonSafe(registryPath(), null) || scanSystem().registry;
+    const reg = readJsonSafe(registryPath(), null) || scanSystem({ skipVersionExec: true }).registry;
     out({
       ok: true,
       pluginVersion: PLUGIN_VERSION,

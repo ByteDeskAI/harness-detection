@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { compileDocsArtifacts } from '@helms-ai/docs/compiler';
 import { afterEach, expect, it } from 'vitest';
 import config from '../plugin.site.json';
-import { CommandGuide } from '@helms-ai/ui';
+import { CommandExample, CommandGuide } from '@helms-ai/ui';
 import { lookupExample, siteWithExamples } from './commandExamples';
 import catalog from '../command-examples.json';
 
@@ -101,4 +101,30 @@ it('enhances lazy documentation once, keeps raw source and restores the original
   expect(screen.getAllByRole('tablist')).toHaveLength(1);
   app.unmount();
   expect(article.querySelector('[hidden], .command-slot')).toBeNull();
+});
+
+it('copies only the active model discovery example when moving between tabs by keyboard', async () => {
+  const copied: string[] = [];
+  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: async (value: string): Promise<void> => { copied.push(value); } },
+  });
+  try {
+    for (const entry of [catalog.hd_list_models, catalog['models [--harnesses a,b] [--mode auto|cache-only|refresh]']]) {
+      const view = render(<CommandExample label="model discovery" {...entry} />);
+      for (const expected of [entry.harnessPrompt, entry.command, entry.mcp]) {
+        const selected = screen.getByRole('tab', { selected: true });
+        expect(screen.getByRole('tabpanel').textContent).toBe(expected);
+        await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^Copy/ })); });
+        expect(copied.at(-1)).toBe(expected);
+        fireEvent.keyDown(selected, { key: 'ArrowRight' });
+        expect(screen.getByRole('tab', { selected: true })).toHaveFocus();
+      }
+      view.unmount();
+    }
+  } finally {
+    if (original) Object.defineProperty(navigator, 'clipboard', original);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
 });

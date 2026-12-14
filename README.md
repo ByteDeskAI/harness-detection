@@ -36,13 +36,17 @@ Any plugin, CLI, or script on the machine can read live harness intelligence wit
 
 > **Strict security boundary:** Never reads or persists API keys, OAuth tokens, cookies, `.env` files, or MCP `env` secret values (`0700`/`0600` permissions).
 
-## Harness SPI v0.1 Provider & Extension Consumer
+## Model discovery
+
+Use [model discovery](docs/reference/models.md) for a picker. Read cached installation and model data first, then refresh just the selected harness. The Node API `listModels()`, CLI `models`, MCP tool `hd_list_models` and SPI feature `list-models` share a versioned result with provider routes and per-model effort choices.
+
+## Harness SPI v0.2 Provider & Extension Consumer
 
 - **Provides `harness-discovery@1` (`hybrid`: `state` + `exec`)** in `~/.config/harness-spi/` (certified 9/9 against `https://harness-spi.helms.ai` TCK).
 - **Consumes `harness-catalog@1` (`collection`)** so third-party harness definitions drop in declaratively.
 - **Contract-scoped CloudEvents** dispatched to `~/.config/harness-spi/contracts/harness-discovery@1/subscriptions/` honoring `suppressions/`.
 
-## Skills & MCP Tools (11 `hd_*` Tools)
+## Skills & MCP Tools (12 `hd_*` Tools)
 
 | Skill | Purpose |
 | :--- | :--- |
@@ -55,6 +59,8 @@ Any plugin, CLI, or script on the machine can read live harness intelligence wit
 
 ```bash
 node scripts/harness-detection.mjs status
+node scripts/harness-detection.mjs models --mode cache-only
+node scripts/harness-detection.mjs models --harnesses codex,pi --mode refresh
 node scripts/harness-detection.mjs scan
 node scripts/harness-detection.mjs watch install-service --dry-run
 node scripts/harness-detection.mjs discover

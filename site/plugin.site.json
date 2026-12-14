@@ -1,9 +1,9 @@
 {
   "name": "harness-detection",
   "displayName": "Harness Detection",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "headline": "Find the coding tools on your machine",
-  "summary": "Harness Detection keeps a local list of the harnesses you’ve installed. Your plugins can use that list and pick up changes as they happen.",
+  "summary": "See which coding tools are installed, which models they report and which reasoning settings each model supports.",
   "marketplace": "Helms-AI/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/Helms-AI/harness-detection",
@@ -56,7 +56,7 @@
     {
       "kind": "mcp",
       "name": "harness-detection",
-      "summary": "Zero-dependency JSON-RPC 2.0 stdio MCP server exposing 11 hd_* tools and 2 live registry/catalog resources."
+      "summary": "Use hd_list_models for model routes and per-model effort. The stdio MCP server exposes 12 tools and 2 resources."
     }
   ],
   "quickstart": [
@@ -64,6 +64,12 @@
       "title": "Scan installed harnesses and write ~/.config/harness-detection/registry.json",
       "harnessPrompt": "Scan the machine for installed harnesses, include unknown candidates and refresh the Harness Detection registry.",
       "command": "node scripts/harness-detection.mjs scan"
+    },
+    {
+      "title": "Show cached model choices for installed tools",
+      "harnessPrompt": "Show installed tools and cached model choices without starting a probe.",
+      "command": "node scripts/harness-detection.mjs models --mode cache-only",
+      "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"mode\":\"cache-only\"}}"
     },
     {
       "title": "Start or install the persistent OS-native live filesystem watcher",
@@ -82,6 +88,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.4.0",
+      "date": "2026-12-14",
+      "summary": "Discover installed harnesses, model routes and per-model reasoning levels and defaults through the CLI, MCP, Node API and Harness SPI. Reuse cached results or refresh metadata on demand."
+    },
     {
       "version": "0.3.2",
       "date": "2026-12-12",

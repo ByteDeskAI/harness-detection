@@ -45,7 +45,8 @@ jobs:
           if [ -f .rules/sync.mjs ]; then node .rules/sync.mjs --check; fi
       - name: Validate local deployment configuration
         run: node site/scripts/validate-deploy-config.mjs --site-dir site
-      - run: npm test --if-present
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:coverage
       - run: npm install -g @anthropic-ai/claude-code@2.1.339
       - name: Strict-validate vendor.json output
         run: |

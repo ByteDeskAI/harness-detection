@@ -14,4 +14,4 @@ okf_version: "0.2"
 
 ## Reference
 
-- [Reference](reference/index.md) — Shared `~/.config/harness-detection/` disk contract, 11 stdio MCP tools (`hd_*`), CLI commands, and environment variables
+- [Reference](reference/index.md) — Shared `~/.config/harness-detection/` disk contract, 12 stdio MCP tools (`hd_*`), CLI commands, and environment variables
