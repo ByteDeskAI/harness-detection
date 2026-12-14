@@ -1,0 +1,572 @@
+{
+  "specVersion": "1.0.0",
+  "service": {
+    "name": "harness-detection",
+    "toolPrefix": "hd_",
+    "version": "0.7.0",
+    "description": "Real-time coding-agent harness discovery, self-evolving 16-harness catalog, live file watchers, atomic ~/.config/harness-detection/ registry, subscriber push triggers, and interactive fleet adoption wizard."
+  },
+  "operations": [
+    {
+      "id": "status.get",
+      "cli": {
+        "path": ["status"],
+        "summary": "Show live harness-detection status, watcher state, catalog layers, and summary counts."
+      },
+      "mcp": {
+        "name": "hd_status",
+        "title": "Harness Detection Status",
+        "description": "Return live harness-detection status: pluginVersion, pluginRoot, detectionHome, watcher state, catalog layers, detected harnesses summary, and registered subscribers."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "icons": {
+            "type": "string",
+            "enum": ["light", "dark"],
+            "description": "Select a theme for harness and picker provider icon references. Full results include PNGs."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "pluginVersion",
+          "pluginRoot",
+          "detectionHome",
+          "watcher",
+          "catalogLayers",
+          "summary",
+          "detectedIds",
+          "subscriberCount",
+          "updatedAt"
+        ],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "pluginVersion": { "type": "string" },
+          "pluginRoot": { "type": "string" },
+          "detectionHome": { "type": "string" },
+          "watcher": { "type": "object" },
+          "catalogLayers": { "type": "array", "items": { "type": "string" } },
+          "summary": { "type": "object" },
+          "detectedIds": { "type": "array", "items": { "type": "string" } },
+          "icons": { "type": "object" },
+          "subscriberCount": { "type": "integer" },
+          "updatedAt": { "type": ["string", "null"] }
+        }
+      }
+    },
+    {
+      "id": "models.list",
+      "cli": {
+        "path": ["models"],
+        "summary": "Discover installed harness models, provider pickers, and per-model effort options."
+      },
+      "mcp": {
+        "name": "hd_list_models",
+        "title": "List Harness Models",
+        "description": "Use summary for counts, picker for all providers with optional include_effort, full for installation details. Omit harness_ids for all harnesses. Set cache-only for no probes, auto for stale or missing results, refresh to recheck."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "harness_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 128,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,95}$"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["auto", "cache-only", "refresh"],
+            "default": "auto"
+          },
+          "view": {
+            "type": "string",
+            "enum": ["summary", "picker", "full"],
+            "default": "full",
+            "description": "Compact views default to cache-only and return icon URIs. Full defaults to auto and embeds requested icons."
+          },
+          "background_refresh": {
+            "type": "boolean",
+            "description": "Compact auto only, with one harness ID. Return cache immediately and refresh stale or missing data."
+          },
+          "include_effort": {
+            "type": "boolean",
+            "description": "Include effort, defaults and variants in picker rows."
+          },
+          "cached_icon_uris": {
+            "type": "array",
+            "maxItems": 128,
+            "items": {
+              "type": "string",
+              "pattern": "^harness-detection:\\/\\/icons\\/[a-f0-9]{64}$"
+            },
+            "description": "With compact views and icons, return each missing PNG once. Send [] for a cold cache."
+          },
+          "icons": {
+            "type": "string",
+            "enum": ["light", "dark"],
+            "description": "Select a theme for harness and picker provider icon references. Full results include PNGs."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok", "schemaVersion"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "schemaVersion": { "type": "integer" },
+          "view": { "type": "string" },
+          "harnesses": { "type": "array", "items": { "type": "object" } },
+          "providers": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "id": "system.scan",
+      "cli": {
+        "path": ["scan"],
+        "summary": "Trigger an immediate system harness scan and update the local registry."
+      },
+      "mcp": {
+        "name": "hd_scan",
+        "title": "Scan System Harnesses",
+        "description": "Trigger an immediate system harness scan (full or targeted harness IDs), update atomic ~/.config/harness-detection/registry.json and harnesses/*.json, and optionally scan unknown candidates."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "icons": {
+            "type": "string",
+            "enum": ["light", "dark"],
+            "description": "Select a theme for harness and picker provider icon references. Full results include PNGs."
+          },
+          "harness_ids": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional subset of harness IDs to rescan."
+          },
+          "include_unknown": {
+            "type": "boolean",
+            "description": "Also run heuristic unknown-harness discovery (default true)."
+          },
+          "emit_events": {
+            "type": "boolean",
+            "description": "Append change events to events.jsonl (default true)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok", "registry"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "registry": { "type": "object" },
+          "events": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "id": "harness.get",
+      "cli": {
+        "path": ["get"],
+        "summary": "Read detailed metadata for a single harness ID."
+      },
+      "mcp": {
+        "name": "hd_get_harness",
+        "title": "Get Harness Detail",
+        "description": "Read full detailed metadata (binaries, apps, global/project paths with SHA-256, capabilities, installed plugins, MCP server names — zero secrets) for a single harness ID."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Harness ID (e.g. \"claude\", \"codex\", \"antigravity\", \"cursor\")."
+          },
+          "icons": {
+            "type": "string",
+            "enum": ["light", "dark"],
+            "description": "Select a theme for harness and picker provider icon references. Full results include PNGs."
+          },
+          "rescan": {
+            "type": "boolean",
+            "description": "Force fresh probe before returning (default false)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "harness": { "type": "object" },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "workspace.scan",
+      "cli": {
+        "path": ["workspace"],
+        "summary": "Scan and register a project repository workspace for harness markers."
+      },
+      "mcp": {
+        "name": "hd_scan_workspace",
+        "title": "Scan Workspace Harnesses",
+        "description": "Scan and register a project repository workspace for repo-level harness markers, instruction files, rules dirs, and policy dirs, writing ~/.config/harness-detection/workspaces/<hash>.json."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "icons": {
+            "type": "string",
+            "enum": ["light", "dark"],
+            "description": "Select a theme for harness and picker provider icon references. Full results include PNGs."
+          },
+          "repo_path": {
+            "type": "string",
+            "description": "Repository directory path (defaults to current workspace)."
+          },
+          "emit_events": {
+            "type": "boolean"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok", "workspace"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "workspace": { "type": "object" }
+        }
+      }
+    },
+    {
+      "id": "watcher.control",
+      "cli": {
+        "path": ["watch"],
+        "summary": "Control the real-time filesystem watcher daemon and OS background service."
+      },
+      "mcp": {
+        "name": "hd_watch",
+        "title": "Control Harness Watcher",
+        "description": "Control the real-time filesystem watcher daemon and OS-native background service (macOS LaunchAgent / Linux systemd user unit)."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["status", "start", "stop", "restart", "install-service", "uninstall-service"],
+            "description": "Watcher lifecycle action (default \"status\")."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Preview service unit/plist without writing or activating."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean" },
+          "running": { "type": "boolean" },
+          "pid": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    {
+      "id": "events.list",
+      "cli": {
+        "path": ["events"],
+        "summary": "Read recent live change events from events.jsonl."
+      },
+      "mcp": {
+        "name": "hd_events",
+        "title": "List Detection Events",
+        "description": "Read recent live change events from ~/.config/harness-detection/events.jsonl."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "Max events to return (default 50)."
+          },
+          "harness": {
+            "type": "string",
+            "description": "Optional harness ID filter."
+          },
+          "type": {
+            "type": "string",
+            "description": "Optional event type filter."
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["global", "project"]
+          },
+          "since": {
+            "type": "string",
+            "description": "Optional ISO-8601 timestamp lower bound."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok", "events"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "events": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "id": "subscribers.manage",
+      "cli": {
+        "path": ["subscribers"],
+        "summary": "List, register, unregister, or test declarative push subscribers."
+      },
+      "mcp": {
+        "name": "hd_subscribers",
+        "title": "Manage Detection Subscribers",
+        "description": "List, register, unregister, or test declarative push subscribers under ~/.config/harness-detection/subscribers/*.json (e.g. rulebook auto-absorb triggers)."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["list", "register", "unregister", "test"],
+            "description": "Default \"list\"."
+          },
+          "id": { "type": "string" },
+          "command": { "type": "string" },
+          "args": { "type": "array", "items": { "type": "string" } },
+          "events": { "type": "array", "items": { "type": "string" } },
+          "harnesses": { "type": "array", "items": { "type": "string" } },
+          "scopes": { "type": "array", "items": { "type": "string" } },
+          "description": { "type": "string" },
+          "debounce_ms": { "type": "integer" },
+          "cooldown_ms": { "type": "integer" },
+          "enabled": { "type": "boolean" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "subscribers": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "id": "harnesses.discover",
+      "cli": {
+        "path": ["discover"],
+        "summary": "Run heuristic discovery to find unregistered or newly released coding harnesses."
+      },
+      "mcp": {
+        "name": "hd_discover_unknown",
+        "title": "Discover Unknown Harnesses",
+        "description": "Run smart heuristic discovery across ~/.*, ~/.config/*, and an optional workspace to find unregistered / newly released AI coding harnesses."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Optional workspace directory to scan for unknown project harness dirs."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok", "candidates"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "candidates": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "id": "catalog.register",
+      "cli": {
+        "path": ["catalog", "register"],
+        "summary": "Register, update, or remove a custom harness definition."
+      },
+      "mcp": {
+        "name": "hd_register_harness",
+        "title": "Register Custom Harness",
+        "description": "Add or update a harness definition in ~/.config/harness-detection/custom-harnesses/<id>.json (or remove it), immediately rescanning so it goes live and watched."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["register", "remove"],
+            "description": "Default \"register\"."
+          },
+          "id": { "type": "string" },
+          "descriptor": {
+            "type": "object",
+            "description": "Full harness descriptor matching catalog/schema.json."
+          },
+          "update_bundled_catalog": {
+            "type": "boolean",
+            "description": "Also patch catalog/harnesses.json in the live plugin repo (for upstream contribution)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "id": { "type": "string" },
+          "detected": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "id": "catalog.update",
+      "cli": {
+        "path": ["catalog", "update"],
+        "summary": "Fetch and validate the latest upstream harness catalog cache."
+      },
+      "mcp": {
+        "name": "hd_catalog_update",
+        "title": "Update Harness Catalog",
+        "description": "Fetch and validate the latest upstream harness catalog into ~/.config/harness-detection/catalog-cache.json without reinstalling the plugin."
+      },
+      "policy": {
+        "access": "write",
+        "audit": true,
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Optional catalog JSON URL or local file path override."
+          },
+          "dry_run": { "type": "boolean" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "catalogVersion": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "repos.audit",
+      "cli": {
+        "path": ["audit-repos"],
+        "summary": "Audit repositories and plugins for hardcoded harness detection probes."
+      },
+      "mcp": {
+        "name": "hd_audit_repos",
+        "title": "Audit Repos for Harness Detection",
+        "description": "Scan cloned repositories and installed plugin directories for hardcoded harness detection probes and direct ~/.config/harness-detection/ coupling that can be migrated to Harness SPI (harness-discovery@1)."
+      },
+      "policy": {
+        "access": "read",
+        "idempotent": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "roots": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Directories to scan (defaults to [\"~/GitHub\"])."
+          },
+          "include_installed_plugins": {
+            "type": "boolean",
+            "description": "Also scan ~/.gemini/config/plugins, ~/.claude/plugins, ~/.codex/plugins (default true)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ok", "repos"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "matchedRepoCount": { "type": "integer" },
+          "repos": { "type": "array", "items": { "type": "object" } },
+          "readerSnippet": { "type": "string" }
+        }
+      }
+    }
+  ]
+}
