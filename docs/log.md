@@ -2,6 +2,8 @@
 
 ## 2026-12-14
 
+- [Version 0.6.0](reference/models.md#compact-mcp-views) — Open model pickers from cached MCP summaries or compact routes, refresh one selection in the background and fetch icons separately by digest. Updated the detection skill to skip unrelated calls.
+
 - [Version 0.5.0](index.md) — Request offline harness icons in light or dark themes through the CLI, MCP, Node API and Harness SPI. Each icon includes a Base64 PNG, a SHA-256 digest and a fallback indicator.
 
 - Documented [optional harness icons](reference/models.md#harness-icons), theme selection, fallback behavior and [response locations](reference/registry-and-cli.md#optional-harness-icons).

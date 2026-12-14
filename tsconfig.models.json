@@ -16,5 +16,5 @@
     "types": ["node"]
   },
   "files": ["lib/models/index.mjs"],
-  "include": ["lib/models/*", "test/models.test.mjs", "test/icons.test.mjs", "test/sandbox.mjs", "test/interfaces.test.mjs", "test/registry.test.mjs", "test/events.test.mjs", "tools/check-coverage.mts"]
+  "include": ["lib/models/*", "test/models.test.mjs", "test/icons.test.mjs", "test/sandbox.mjs", "test/interfaces.test.mjs", "test/registry.test.mjs", "test/events.test.mjs", "tools/check-coverage.mts", "tools/benchmark-models.mts", "test/model-views.test.mjs"]
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (2026-12-14)
+
+- Open model pickers from cached MCP summaries or compact routes, refresh one selection in the background and fetch icons separately by digest.
+
 ## 0.5.0 (2026-12-14)
 
 - Request offline harness icons in light or dark themes through the CLI, MCP, Node API and Harness SPI. Each icon includes a Base64 PNG, a SHA-256 digest and a fallback indicator.
