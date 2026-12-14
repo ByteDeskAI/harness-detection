@@ -1,4 +1,8 @@
 {
+  "(\nset -e\nbaseline=$(mktemp -d)\ngit archive a9d8184 | tar -x -C \"$baseline\"\nclient=\"$PWD/tools/benchmark-models.mts\"\n(cd \"$baseline\" && node \"$client\" --legacy)\nrm -r \"$baseline\"\nnode \"$client\"\n)": {
+    "harnessPrompt": "Benchmark the original and compact model views from this checkout with synthetic providers and compare response bytes and latency.",
+    "command": "(\nset -e\nbaseline=$(mktemp -d)\ngit archive a9d8184 | tar -x -C \"$baseline\"\nclient=\"$PWD/tools/benchmark-models.mts\"\n(cd \"$baseline\" && node \"$client\" --legacy)\nrm -r \"$baseline\"\nnode \"$client\"\n)"
+  },
   "node scripts/harness-detection.mjs models --mode cache-only --icons dark": {
     "harnessPrompt": "Show cached model choices with dark-theme harness icons, without starting any model probes.",
     "command": "node scripts/harness-detection.mjs models --mode cache-only --icons dark",

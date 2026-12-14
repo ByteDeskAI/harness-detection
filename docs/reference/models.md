@@ -6,8 +6,8 @@ status: stable
 tags: [models, reasoning, thinking, cli, mcp, spi]
 generated:
   by: process:harness-detection
-  at: "2026-12-14T16:40:00Z"
-stale_after: "2027-06-14T16:40:00Z"
+  at: "2026-12-14T16:44:00Z"
+stale_after: "2027-06-14T16:44:00Z"
 ---
 
 # Model discovery for pickers and integrations
@@ -139,12 +139,15 @@ The [watcher](../workflows/watchers-and-discovery.md) and registry scans never p
 Run from the 0.6.0 repository root with Node 24 on macOS or Linux. The first command group runs the same client against the archived 0.5.0 source. The temporary directory contains only the extracted baseline.
 
 ```sh
+(
+set -e
 baseline=$(mktemp -d)
 git archive a9d8184 | tar -x -C "$baseline"
 client="$PWD/tools/benchmark-models.mts"
 (cd "$baseline" && node "$client" --legacy)
 rm -r "$baseline"
 node "$client"
+)
 ```
 
 The client isolates HOME and PATH, disables watcher bootstrap, and seeds 40 synthetic models each for Codex and Gemini. Cold samples include process startup, MCP initialization and the first cache-only call. Warm samples reuse stdio. Timing ends after parsing, validation and building option strings or count labels. No graphical UI, real provider, model inference or icon fetch is timed. Bytes are maximum tool response sizes including the newline. Request ID length accounts for small differences.
