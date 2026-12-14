@@ -26,7 +26,7 @@ Harness Detection requires **Node.js `>=22`** with zero external npm dependencie
 
 ```bash
 codex plugin marketplace add https://github.com/Helms-AI/marketplace
-# Enable harness-detection@ryanhelms via /plugins
+# Enable harness-detection@helms-ai via /plugins
 ```
 
 ### Google Antigravity

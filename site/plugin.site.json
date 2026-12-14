@@ -1,11 +1,11 @@
 {
   "name": "harness-detection",
   "displayName": "Harness Detection",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "headline": "Find the coding tools on your machine",
   "summary": "See which coding tools are installed, which models they report and which reasoning settings each model supports.",
   "marketplace": "Helms-AI/marketplace",
-  "marketplaceAlias": "ryanhelms",
+  "marketplaceAlias": "helms-ai",
   "repository": "https://github.com/Helms-AI/harness-detection",
   "license": "MIT",
   "customDomain": "harness-detection.helms.ai",
@@ -22,7 +22,7 @@
       "label": "OpenAI Codex",
       "harnessPrompt": "Add the Helms-AI/marketplace repository on GitHub to Codex.",
       "command": "codex plugin marketplace add https://github.com/Helms-AI/marketplace",
-      "note": "Enable harness-detection@ryanhelms in the plugins menu."
+      "note": "Enable harness-detection@helms-ai in the plugins menu."
     },
     {
       "id": "antigravity",
@@ -88,6 +88,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.7.1",
+      "date": "2026-12-14",
+      "summary": "Install commands use the helms-ai marketplace name."
+    },
     {
       "version": "0.7.0",
       "date": "2026-12-14",

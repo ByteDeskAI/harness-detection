@@ -2,6 +2,8 @@
 
 ## 2026-12-14
 
+- Version 0.7.1 uses the `helms-ai` marketplace name in install commands. The catalog was renamed from `ryanhelms`.
+
 - Adopted `OperationSpec v1` (`operations.spec.json`, vendored in `vendor.json`), added `HARNESS_DETECTION_READ_ONLY=true` read-only MCP guard support in `lib/mcp.mjs`, and added a 5-layer MCP conformance and launcher test suite (`test/mcp-kit-conformance.test.mjs`).
 
 - [Version 0.7.0](reference/models.md#provider-picker-and-image-cache) — Group models by provider and show capabilities, themed provider icons and optional reasoning controls in one picker request.

@@ -3,7 +3,7 @@
   "pluginName": "harness-detection",
   "repository": "https://github.com/Helms-AI/harness-detection",
   "marketplace": "Helms-AI/marketplace",
-  "marketplaceAlias": "ryanhelms",
+  "marketplaceAlias": "helms-ai",
   "sitePath": "site",
   "pluginPath": ".",
   "cloudflare": {

@@ -16,7 +16,7 @@ Real-time coding-agent harness discovery, self-evolving 16-harness catalog, live
 
 ```bash
 codex plugin marketplace add https://github.com/Helms-AI/marketplace
-# Enable harness-detection@ryanhelms via /plugins
+# Enable harness-detection@helms-ai via /plugins
 ```
 
 ### Google Antigravity

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 (2026-12-14)
+
+- Install commands use the `helms-ai` marketplace name. The marketplace catalog was renamed from `ryanhelms`.
+
 ## 0.7.0 (2026-12-14)
 
 - Group models by provider and show capabilities, themed provider icons and optional reasoning controls in one picker request.
