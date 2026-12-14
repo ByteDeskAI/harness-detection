@@ -21,6 +21,8 @@ export interface ModelRequest extends IconRequest {
   readonly mode?: Mode;
 }
 export interface ModelToolArguments extends IconRequest {
+  readonly view?: ModelView;
+  readonly background_refresh?: boolean;
   readonly harness_ids?: readonly string[];
   readonly mode?: Mode;
 }
@@ -110,4 +112,29 @@ export interface Adapter {
   readonly args: readonly string[];
   readonly input?: string;
   readonly fallback?: { readonly source: Source; readonly args: readonly string[] };
+}
+
+export type ModelView = 'summary' | 'picker' | 'full';
+export interface ModelSummary extends Pick<HarnessModels, 'id' | 'status' | 'freshness'> {
+  readonly count: number;
+  readonly iconUri?: string;
+}
+export interface PickerModel extends Pick<Model, 'id' | 'provider' | 'type'> {
+  readonly routeId: string;
+  readonly displayName: string;
+}
+export interface PickerRow extends ModelSummary {
+  readonly models: readonly PickerModel[];
+}
+export interface CompactSnapshot<V extends 'summary' | 'picker', T extends ModelSummary> {
+  readonly ok: true;
+  readonly schemaVersion: 1;
+  readonly view: V;
+  readonly harnesses: readonly T[];
+}
+export type ModelToolSnapshot = ModelSnapshot | CompactSnapshot<'summary', ModelSummary> | CompactSnapshot<'picker', PickerRow>;
+export interface ModelToolResult {
+  readonly structuredContent: ModelToolSnapshot;
+  readonly content: readonly [{ readonly type: 'text'; readonly text: string }];
+  readonly isError: false;
 }

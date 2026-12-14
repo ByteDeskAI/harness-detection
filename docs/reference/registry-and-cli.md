@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: Registry Contract, CLI & MCP Reference
-description: Authoritative specification of the ~/.config/harness-detection/ disk contract, all 12 hd_* stdio MCP tools, 2 MCP resources, CLI subcommands, and environment variables.
+description: Authoritative specification of the ~/.config/harness-detection/ disk contract, all 12 hd_* stdio MCP tools, 2 fixed MCP resources, an icon template, CLI subcommands, and environment variables.
 status: stable
 tags: [reference, schema, cli, mcp, registry, env]
 generated:
   by: harness-detection/0.3.0
-  at: "2026-12-14T08:10:00Z"
-stale_after: "2027-06-14T08:10:00Z"
+  at: "2026-12-14T16:40:00Z"
+stale_after: "2027-06-14T16:40:00Z"
 ---
 
 # Registry Contract, CLI & MCP Reference
@@ -33,7 +33,7 @@ All directories use `0700` and files use `0600` permissions; JSON files are writ
 | MCP Tool | CLI Command | Purpose |
 | :--- | :--- | :--- |
 | `hd_status` | `status` | Live watcher state, catalog layers, detected harness IDs, and subscriber count |
-| `hd_list_models` | `models [--harnesses a,b] [--mode auto\|cache-only\|refresh]` | Read [models and per-model effort](models.md) with fresh installation evidence |
+| `hd_list_models` | `models [--harnesses a,b] [--mode auto\|cache-only\|refresh]` | Read [models and per-model effort](models.md) or request [compact MCP views](models.md#compact-mcp-views) with optional icon URIs |
 | `hd_scan` | `scan [--harnesses a,b] [--no-unknown]` | Probe harnesses, refresh `registry.json` & `harnesses/*.json`, emit change events |
 | `hd_get_harness` | `get <id> [--rescan]` | Read detailed paths, versions, plugins, MCP server names, and capabilities for one harness |
 | `hd_scan_workspace` | `workspace [<dir>] [--emit-events]` | Scan and register repo-level harness markers into `workspaces/<hash>.json` |

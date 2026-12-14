@@ -2,12 +2,12 @@
   "node scripts/harness-detection.mjs models --mode cache-only --icons dark": {
     "harnessPrompt": "Show cached model choices with dark-theme harness icons, without starting any model probes.",
     "command": "node scripts/harness-detection.mjs models --mode cache-only --icons dark",
-    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"mode\":\"cache-only\",\"icons\":\"dark\"}}"
+    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"view\":\"picker\",\"mode\":\"cache-only\",\"icons\":\"dark\"}}"
   },
   "hd_list_models": {
     "harnessPrompt": "Show installed tools and cached model choices without starting a probe.",
     "command": "node scripts/harness-detection.mjs models --mode cache-only",
-    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"mode\":\"cache-only\"}}"
+    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"view\":\"picker\",\"mode\":\"cache-only\"}}"
   },
   "models [--harnesses a,b] [--mode auto|cache-only|refresh]": {
     "harnessPrompt": "Refresh just Codex and Pi and show the effort choices for each model.",
@@ -17,7 +17,7 @@
   "node scripts/harness-detection.mjs models --mode cache-only": {
     "harnessPrompt": "Show installed tools and cached model choices without starting a probe.",
     "command": "node scripts/harness-detection.mjs models --mode cache-only",
-    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"mode\":\"cache-only\"}}"
+    "mcp": "{\"name\":\"hd_list_models\",\"arguments\":{\"view\":\"picker\",\"mode\":\"cache-only\"}}"
   },
   "node scripts/harness-detection.mjs models --harnesses codex,pi --mode refresh": {
     "harnessPrompt": "Refresh just Codex and Pi and show the effort choices for each model.",

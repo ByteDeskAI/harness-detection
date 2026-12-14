@@ -6,8 +6,8 @@ status: stable
 tags: [models, reasoning, thinking, cli, mcp, spi]
 generated:
   by: process:harness-detection
-  at: "2026-12-14T08:12:18Z"
-stale_after: "2027-06-14T08:12:18Z"
+  at: "2026-12-14T16:40:00Z"
+stale_after: "2027-06-14T16:40:00Z"
 ---
 
 # Model discovery for pickers and integrations
@@ -26,7 +26,24 @@ To update a selection, ask your harness to refresh just Codex and Pi and show th
 node scripts/harness-detection.mjs models --harnesses codex,pi --mode refresh
 ```
 
-The CLI prints JSON. The MCP tool `hd_list_models` returns the same snapshot in `structuredContent` and as JSON text in `content[0].text`. Its arguments for the second example are `{"harness_ids":["codex","pi"],"mode":"refresh"}`. Set `HARNESS_DETECTION_NO_AUTOSTART=1` when launching the stdio server if you only need on-demand reads and want to skip the existing watcher bootstrap.
+The CLI prints JSON. By default the MCP tool `hd_list_models` returns the same snapshot in `structuredContent` and as JSON text in `content[0].text`. Its arguments for the second example are `{"harness_ids":["codex","pi"],"mode":"refresh"}`. Set `HARNESS_DETECTION_NO_AUTOSTART=1` when launching the stdio server if you only need on-demand reads and want to skip the existing watcher bootstrap.
+
+## Compact MCP views
+
+Starting with 0.6.0, check for `view` in the `hd_list_models` input schema. Keep the stdio session open across requests. Skip status, scan and workspace calls for a picker.
+
+| Arguments | Result |
+| --- | --- |
+| `{"view":"summary","mode":"cache-only"}` | Each harness has `id`, `status`, `freshness` and `count`. A cache miss has freshness `none`. |
+| `{"view":"picker","mode":"cache-only","icons":"dark"}` | Adds a harness `iconUri` when available and a `models` array with opaque `routeId`, nullable `provider`, model `id`, `displayName` and nullable `type`. |
+| `{"view":"picker","harness_ids":["codex"],"mode":"auto","background_refresh":true}` | Returns cached choices immediately. Schedules a probe on a miss or stale result. |
+| `{"view":"full","harness_ids":["codex"],"mode":"auto"}` | Waits for fresh data if needed. Includes effort, variants and installation details. |
+
+Compact responses carry `ok`, `schemaVersion`, `view` and `harnesses` in `structuredContent`. Text gives counts and status. Omit `view` or use `full` for the original JSON text and snapshot. Compact views default to cache-only on the server. Pass the mode explicitly because some clients apply the legacy schema default of auto.
+
+Background refresh requires a compact view, explicit auto mode and exactly one harness ID. Cache-only never probes. Explicit refresh always waits. Concurrent probes for the same cache key share work within a process. Read cache-only later to see the update or use scoped auto to wait. There is no push notification. Probe failures follow the normal failure cache policy. A server exit or unwritable cache can prevent an update.
+
+Request a theme on either compact view to receive `harness-detection://icons/{sha256}`. Discover the template through `resources/templates/list` and pass the returned URI to `resources/read` for a PNG `blob`. Cache it by URI across harnesses and themes. Legacy full requests still embed image data. CLI, Node and SPI keep their existing arguments.
 
 ## Harness icons
 
@@ -116,3 +133,30 @@ Model probes run only on request. Each child has a five-second limit and a combi
 `auto` reuses successful lists for five minutes and other probe results for 30 seconds. `cache-only` reads even expired results, marks them stale and starts no probe. `refresh` bypasses cached results. Concurrent requests within one process share probes. The private per-source cache in `models-v1/` under the [detection home](registry-and-cli.md) is shared across processes with the same binary and user profile. Installation evidence is checked on every call. A missing or invalid cache is safe to discard.
 
 The [watcher](../workflows/watchers-and-discovery.md) and registry scans never populate this cache. New harness definitions contribute installation evidence only. To add model support, implement a fixed native metadata adapter, a validated translator and isolated fixture tests in Harness Detection.
+
+## Reproduce the stdio benchmark
+
+Run from the 0.6.0 repository root with Node 24 on macOS or Linux. The first command group runs the same client against the archived 0.5.0 source. The temporary directory contains only the extracted baseline.
+
+```sh
+baseline=$(mktemp -d)
+git archive a9d8184 | tar -x -C "$baseline"
+client="$PWD/tools/benchmark-models.mts"
+(cd "$baseline" && node "$client" --legacy)
+rm -r "$baseline"
+node "$client"
+```
+
+The client isolates HOME and PATH, disables watcher bootstrap, and seeds 40 synthetic models each for Codex and Gemini. Cold samples include process startup, MCP initialization and the first cache-only call. Warm samples reuse stdio. Timing ends after parsing, validation and building option strings or count labels. No graphical UI, real provider, model inference or icon fetch is timed. Bytes are maximum tool response sizes including the newline. Request ID length accounts for small differences.
+
+Paired run on Node 24.22.0. Each latency cell shows p50 / p95 in milliseconds.
+
+| Case | Samples | 0.5.0 full | 0.6.0 default | 0.6.0 summary | 0.6.0 picker |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cold, 80 | 20 | 57.017 / 62.613 | 57.623 / 58.799 | 56.192 / 58.025 | 56.461 / 60.121 |
+| Warm, 80 | 100 | 0.464 / 0.665 | 0.471 / 0.678 | 0.317 / 0.547 | 0.385 / 0.661 |
+| Warm, 40 | 100 | 0.296 / 0.376 | 0.310 / 0.392 | 0.215 / 0.264 | 0.350 / 0.651 |
+| Warm bytes, 80 | | 46,092 | 46,092 | 389 | 9,030 |
+| Warm bytes, 40 | | 25,153 | 25,153 | 275 | 4,495 |
+
+For 20 expired Codex reads with a 150 ms fixture delay, blocking auto took 186.341 / 189.676 ms (25,148 bytes). Background auto returned stale choices in 0.578 / 0.742 ms (4,492 bytes). Including an immediate blocking auto follow-up to obtain live data took 186.456 / 189.300 ms. Reusing stdio saves startup time. The smaller picker can still be slower for a single cached harness. Submillisecond results vary with host load.
