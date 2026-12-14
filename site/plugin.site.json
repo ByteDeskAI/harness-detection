@@ -15,7 +15,7 @@
       "label": "Claude Code",
       "harnessPrompt": "Install Harness Detection in Claude Code from Helms-AI/marketplace.",
       "command": "/plugin install harness-detection --marketplace Helms-AI/marketplace",
-      "note": "Restart Claude Code after install (or run npm run dev:claude for zero-install live dev)."
+      "note": "Restart Claude Code after installation. For local development, ask, “Start Claude Code with this checkout of Harness Detection without installing it.”"
     },
     {
       "id": "codex",
